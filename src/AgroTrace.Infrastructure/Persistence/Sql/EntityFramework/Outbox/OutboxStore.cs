@@ -7,9 +7,9 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Outbox;
 /// <summary>Adaptador de salida que implementa <see cref="IOutboxStore"/> sobre EF Core.</summary>
 public sealed class OutboxStore : IOutboxStore
 {
-    private readonly AppDbContext _context;
+    private readonly AgroTraceDbContext _context;
 
-    public OutboxStore(AppDbContext context) => _context = context;
+    public OutboxStore(AgroTraceDbContext context) => _context = context;
 
     public async Task<IReadOnlyList<OutboxRecord>> GetPendingAsync(
         int maxRetries,

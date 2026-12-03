@@ -7,10 +7,10 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Seeders;
 
 public sealed class SampleDataSeeder : IDataSeeder
 {
-    private readonly AppDbContext _context;
+    private readonly AgroTraceDbContext _context;
     private readonly IClock _clock;
 
-    public SampleDataSeeder(AppDbContext context, IClock clock)
+    public SampleDataSeeder(AgroTraceDbContext context, IClock clock)
     {
         _context = context;
         _clock = clock;

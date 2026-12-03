@@ -31,7 +31,7 @@ public sealed class AuditAndOutboxInterceptor : SaveChangesInterceptor
         InterceptionResult<int> result,
         CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is not AppDbContext context)
+        if (eventData.Context is not AgroTraceDbContext context)
         {
             return await base.SavingChangesAsync(eventData, result, cancellationToken);
         }

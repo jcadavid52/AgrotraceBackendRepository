@@ -6,7 +6,7 @@ public class Repository<T, TId> : ReadRepository<T, TId>, IRepository<T, TId>
     where T : class
     where TId : notnull
 {
-    public Repository(AppDbContext context) : base(context)
+    public Repository(AgroTraceDbContext context) : base(context)
     {
     }
 

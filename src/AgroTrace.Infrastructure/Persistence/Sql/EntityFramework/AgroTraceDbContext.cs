@@ -1,3 +1,4 @@
+using AgroTrace.Domain.Aggregates.Farms;
 using AgroTrace.Domain.Exceptions;
 using AgroTrace.Domain.Repositories;
 using AgroTrace.Domain.Samples;
@@ -7,19 +8,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework;
 
-public sealed class AppDbContext : DbContext, IUnitOfWork
+public sealed class AgroTraceDbContext : DbContext, IUnitOfWork
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+    public AgroTraceDbContext(DbContextOptions<AgroTraceDbContext> options) : base(options)
     {
     }
 
     public DbSet<SampleItem> SampleItems => Set<SampleItem>();
 
+    public DbSet<Farm> Farms => Set<Farm>();
+
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AgroTraceDbContext).Assembly);
         base.OnModelCreating(modelBuilder);
     }
 

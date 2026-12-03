@@ -7,7 +7,7 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Repositories;
 // SAMPLE: adaptador EF de ISampleRepository. Eliminar junto con el feature de ejemplo.
 public class SampleRepository : Repository<SampleItem, Guid>, ISampleRepository
 {
-    public SampleRepository(AppDbContext context) : base(context)
+    public SampleRepository(AgroTraceDbContext context) : base(context)
     {
     }
 

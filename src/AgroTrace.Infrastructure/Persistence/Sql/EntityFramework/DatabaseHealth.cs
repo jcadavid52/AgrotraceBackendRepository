@@ -4,9 +4,9 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework;
 
 public sealed class DatabaseHealth : IDatabaseHealth
 {
-    private readonly AppDbContext _context;
+    private readonly AgroTraceDbContext _context;
 
-    public DatabaseHealth(AppDbContext context) => _context = context;
+    public DatabaseHealth(AgroTraceDbContext context) => _context = context;
 
     public Task<bool> CanConnectAsync(CancellationToken cancellationToken = default) =>
         _context.Database.CanConnectAsync(cancellationToken);

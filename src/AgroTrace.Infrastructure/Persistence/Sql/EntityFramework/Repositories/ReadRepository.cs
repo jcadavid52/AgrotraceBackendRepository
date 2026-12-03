@@ -8,9 +8,9 @@ public class ReadRepository<T, TId> : IReadRepository<T, TId>
     where T : class
     where TId : notnull
 {
-    protected readonly AppDbContext Context;
+    protected readonly AgroTraceDbContext Context;
 
-    public ReadRepository(AppDbContext context) => Context = context;
+    public ReadRepository(AgroTraceDbContext context) => Context = context;
 
     protected DbSet<T> Set => Context.Set<T>();
 

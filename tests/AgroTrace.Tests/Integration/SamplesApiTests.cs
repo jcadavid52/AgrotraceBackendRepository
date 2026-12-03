@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using AgroTrace.Api.Contracts.Samples;
 using AgroTrace.Application.Features.Samples.CreateSampleItem;
 using AgroTrace.Application.Features.Samples.GetSampleItem;
 using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework;
@@ -48,7 +47,7 @@ public sealed class SamplesApiTests : IClassFixture<ApiTestFactory>
     public async Task Post_CreatesOutboxMessageInSameUnitOfWork()
     {
         using var scope = _factory.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var context = scope.ServiceProvider.GetRequiredService<AgroTraceDbContext>();
         var before = context.OutboxMessages.Count();
 
         var response = await _client.PostAsJsonAsync("/api/v1/samples", new CreateSampleItemRequestBuilder().WithName(UniqueName()).Build());
