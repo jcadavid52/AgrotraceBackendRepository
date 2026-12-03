@@ -16,7 +16,7 @@ public sealed class ApiTestFactory : WebApplicationFactory<Program>
         {
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["PersistenceOptions:DatabaseName"] = $"AppSampleTests-{Guid.NewGuid():N}"
+                ["PersistenceOptions:DatabaseMemoryName"] = $"AgroTraceTests-{Guid.NewGuid():N}"
             });
         });
     }
