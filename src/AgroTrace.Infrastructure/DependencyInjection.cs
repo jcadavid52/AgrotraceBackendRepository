@@ -1,0 +1,71 @@
+using AgroTrace.Application.Ports.Out;
+using AgroTrace.Domain.Common;
+using AgroTrace.Domain.Repositories;
+using AgroTrace.Infrastructure.Caching.InMemory;
+using AgroTrace.Infrastructure.Clock;
+using AgroTrace.Infrastructure.Email.Logging;
+using AgroTrace.Infrastructure.Persistence;
+using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework;
+using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Interceptors;
+using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Outbox;
+using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Repositories;
+using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Seeders;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AgroTrace.Infrastructure;
+
+/// <summary>
+/// Registra solo adaptadores de salida, agrupados por capacidad y tecnología.
+/// Los puertos de contexto HTTP (<see cref="ICurrentUser"/>, <see cref="ITenantProvider"/>,
+/// <see cref="ICorrelationIdAccessor"/>) los registra la capa Api.
+/// </summary>
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        var databaseOptions = configuration.GetSection(PersistenceOptions.SectionName).Get<PersistenceOptions>() ?? new PersistenceOptions();
+        services.AddSingleton(databaseOptions);
+
+        // Persistencia: SQL con EF Core (InMemory o SqlServer). Un adaptador NoSQL se registraría aquí.
+        services.AddScoped<AuditAndOutboxInterceptor>();
+        services.AddDbContext<AppDbContext>((serviceProvider, options) =>
+        {
+            if (databaseOptions.Provider == DatabaseProvider.InMemory)
+            {
+                options.UseInMemoryDatabase(databaseOptions.DatabaseMemoryName);
+            }
+            else
+            {
+                options.UseSqlServer(
+                    databaseOptions.ConnectionString,
+                    sql => sql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName));
+            }
+
+            options.AddInterceptors(serviceProvider.GetRequiredService<AuditAndOutboxInterceptor>());
+        });
+
+        services.AddScoped<IUnitOfWork>(serviceProvider => serviceProvider.GetRequiredService<AppDbContext>());
+        services.AddScoped(typeof(IReadRepository<,>), typeof(ReadRepository<,>));
+        services.AddScoped(typeof(IRepository<,>), typeof(Repository<,>));
+        services.AddScoped<ISampleRepository, SampleRepository>();
+        services.AddScoped<IOutboxStore, OutboxStore>();
+        services.AddScoped<IEventPublisher, OutboxEventPublisher>();
+        services.AddScoped<IDatabaseHealth, DatabaseHealth>();
+        services.AddScoped<IDataSeeder, SampleDataSeeder>();
+        services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
+
+        // Caché: en memoria del proceso. Redis se registraría aquí.
+        services.AddMemoryCache();
+        services.AddSingleton<ICacheService, MemoryCacheService>();
+
+        // Correo: adaptador de registro. SendGrid/SMTP se registrarían aquí.
+        services.AddSingleton<IEmailSender, LoggingEmailSender>();
+
+        // Reloj del sistema.
+        services.AddSingleton<IClock, SystemClock>();
+
+        return services;
+    }
+}

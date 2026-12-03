@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/AgroTrace.Api/AgroTrace.Api.csproj" Id="1022b887-032a-471a-bb08-969e145487fc" />
+  <Project Path="src/AgroTrace.Application/AgroTrace.Application.csproj" Id="1fb671c4-6d0a-4afd-879c-56caec0d0a0f" />
+  <Project Path="src/AgroTrace.Domain/AgroTrace.Domain.csproj" Id="5cb5f371-8b83-4516-8090-de9d38c43971" />
+  <Project Path="src/AgroTrace.Infrastructure/AgroTrace.Infrastructure.csproj" Id="b95e6e70-14ae-4db6-b1a9-430bc3f033ce" />
+  <Project Path="tests/AgroTrace.Tests/AgroTrace.Tests.csproj" />
+</Solution>

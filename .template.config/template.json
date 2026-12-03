@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "identity": "AgroTrace.HexagonalTemplate",
+  "groupIdentity": "AgroTrace.Hexagonal",
+  "name": "AgroTrace Hexagonal API Template",
+  "shortName": "agrohex",
+  "description": "Aplicación Backend AgroTrace con arquitectura hexagonal (Domain, Application, Infrastructure, API), MediatR y persistencia EF Core con InMemory o SQL Server.",
+  "author": "AgroTrace",
+  "classifications": [ "Web", "API", "Hexagonal", "Clean Architecture" ],
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "AgroTrace",
+  "preferNameDirectory": true,
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "exclude": [
+        "**/bin/**",
+        "**/obj/**",
+        ".vs/**",
+        "**/.vs/**",
+        ".git/**",
+        "**/.git/**",
+        ".template.config/**/*",
+        "**/*.user",
+        "**/*.vsidx"
+      ]
+    }
+  ]
+}

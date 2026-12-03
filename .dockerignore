@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+.git/
+.gitignore
+.vs/
+**/*.user
+**/.DS_Store
+README.md

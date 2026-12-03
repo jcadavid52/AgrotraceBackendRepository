@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    image: ghcr.io/${GHCR_OWNER:-local}/agrotrace-api:${IMAGE_TAG:-latest}
+    ports:
+      - "5040:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      PersistenceOptions__Provider: SqlServer
+      PersistenceOptions__ConnectionString: ${PERSISTENCE_CONNECTION_STRING:?Define PERSISTENCE_CONNECTION_STRING en el archivo .env}
+      PersistenceOptions__AutomaticMigrations: "true"
+      PersistenceOptions__AutomaticSeedData: "true"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Define MSSQL_SA_PASSWORD en el archivo .env}
+    ports:
+      - "1434:1433"
+    healthcheck:
+      test: [ "CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
