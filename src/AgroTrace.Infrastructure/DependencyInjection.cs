@@ -49,12 +49,10 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(serviceProvider => serviceProvider.GetRequiredService<AgroTraceDbContext>());
         services.AddScoped(typeof(IReadRepository<,>), typeof(ReadRepository<,>));
         services.AddScoped(typeof(IRepository<,>), typeof(Repository<,>));
-        services.AddScoped<ISampleRepository, SampleRepository>();
         services.AddScoped<IFarmRepository, FarmRepository>();
         services.AddScoped<IOutboxStore, OutboxStore>();
         services.AddScoped<IEventPublisher, OutboxEventPublisher>();
         services.AddScoped<IDatabaseHealth, DatabaseHealth>();
-        services.AddScoped<IDataSeeder, SampleDataSeeder>();
         services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
 
         // Caché: en memoria del proceso. Redis se registraría aquí.

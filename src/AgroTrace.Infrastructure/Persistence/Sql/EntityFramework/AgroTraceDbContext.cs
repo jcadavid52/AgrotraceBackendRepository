@@ -1,7 +1,6 @@
 using AgroTrace.Domain.Aggregates.Farms;
 using AgroTrace.Domain.Exceptions;
 using AgroTrace.Domain.Repositories;
-using AgroTrace.Domain.Samples;
 using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Outbox;
 using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Transactions;
 using Microsoft.EntityFrameworkCore;
@@ -13,8 +12,6 @@ public sealed class AgroTraceDbContext : DbContext, IUnitOfWork
     public AgroTraceDbContext(DbContextOptions<AgroTraceDbContext> options) : base(options)
     {
     }
-
-    public DbSet<SampleItem> SampleItems => Set<SampleItem>();
 
     public DbSet<Farm> Farms => Set<Farm>();
 
