@@ -10,6 +10,9 @@ services:
       PersistenceOptions__ConnectionString: ${PERSISTENCE_CONNECTION_STRING:?Define PERSISTENCE_CONNECTION_STRING en el archivo .env}
       PersistenceOptions__AutomaticMigrations: "true"
       PersistenceOptions__AutomaticSeedData: "true"
+      EntraId__Instance: ${ENTRAID_INSTANCE:?Define ENTRAID_INSTANCE en el archivo .env}
+      EntraId__TenantId: ${ENTRAID_TENANTID:?Define ENTRAID_TENANTID en el archivo .env}
+      EntraId__Audience: ${ENTRAID_AUDIENCE:?Define ENTRAID_AUDIENCE en el archivo .env}
     depends_on:
       sqlserver:
         condition: service_healthy
