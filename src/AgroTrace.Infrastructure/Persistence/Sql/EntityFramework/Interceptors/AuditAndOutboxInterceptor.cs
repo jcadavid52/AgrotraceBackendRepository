@@ -1,3 +1,4 @@
+using System.Security.Principal;
 using System.Text.Json;
 using AgroTrace.Application.Ports.Out;
 using AgroTrace.Domain.Common;
@@ -25,6 +26,7 @@ public sealed class AuditAndOutboxInterceptor : SaveChangesInterceptor
         _currentUser = currentUser;
         _correlationIdAccessor = correlationIdAccessor;
     }
+
 
     public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData,

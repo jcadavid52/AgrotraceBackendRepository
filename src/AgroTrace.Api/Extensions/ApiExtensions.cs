@@ -5,6 +5,7 @@ using AgroTrace.Api.Services;
 using AgroTrace.Api.Startup;
 using AgroTrace.Api.Workers;
 using AgroTrace.Application.Ports.Out;
+using AgroTrace.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -22,7 +23,7 @@ public static class ApiExtensions
         services.AddOpenApi();
 
         services.AddHttpContextAccessor();
-        services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddScoped<ICurrentUser, EntraIdCurrentUser>();
         services.AddScoped<ITenantProvider, TenantProvider>();
         services.AddScoped<ICorrelationIdAccessor, CorrelationIdAccessor>();
         services.AddScoped<CorrelationIdMiddleware>();
@@ -34,19 +35,21 @@ public static class ApiExtensions
         var jwt = configuration.GetSection("Jwt");
         var signingKey = jwt["Key"] ?? "dev-only-key-change-this-in-production-1234567890";
 
+        var entraIdOptions = configuration.GetSection(EntraIdOptions.SectionName).Get<EntraIdOptions>() ?? new EntraIdOptions();
+
         services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
+                options.Authority = $"{entraIdOptions.Instance}{entraIdOptions.TenantId}/v2.0";
+                options.Audience = entraIdOptions.Audience;
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
+                    ValidIssuer = $"https://sts.windows.net/{entraIdOptions.TenantId}/",
                     ValidateAudience = true,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    ValidIssuer = jwt["Issuer"],
-                    ValidAudience = jwt["Audience"],
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey))
                 };
             });
 

@@ -1,6 +1,7 @@
 using AgroTrace.Api.Contracts.Farms;
 using AgroTrace.Application.Features.Farms.CreateFarm;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -10,11 +11,15 @@ namespace AgroTrace.Api.Controllers;
 [Route("api/v1/[controller]")]
 [Produces("application/json")]
 [EnableRateLimiting("default")]
+[Authorize(Roles = "Agronomist")]
 public sealed class FarmsController : ControllerBase
 {
     private readonly ISender _sender;
 
-    public FarmsController(ISender sender) => _sender = sender;
+    public FarmsController(ISender sender)
+    {
+        _sender = sender;
+    }
 
     [HttpPost]
     [ProducesResponseType<CreateFarmResult>(StatusCodes.Status201Created)]
