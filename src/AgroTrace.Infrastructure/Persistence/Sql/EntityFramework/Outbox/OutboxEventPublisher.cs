@@ -10,12 +10,12 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Outbox;
 /// </summary>
 public sealed class OutboxEventPublisher : IEventPublisher
 {
-    private readonly AppDbContext _context;
+    private readonly AgroTraceDbContext _context;
     private readonly IClock _clock;
     private readonly ICorrelationIdAccessor _correlationIdAccessor;
 
     public OutboxEventPublisher(
-        AppDbContext context,
+        AgroTraceDbContext context,
         IClock clock,
         ICorrelationIdAccessor correlationIdAccessor)
     {

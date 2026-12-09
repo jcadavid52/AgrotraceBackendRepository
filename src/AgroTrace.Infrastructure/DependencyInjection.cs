@@ -30,7 +30,7 @@ public static class DependencyInjection
 
         // Persistencia: SQL con EF Core (InMemory o SqlServer). Un adaptador NoSQL se registraría aquí.
         services.AddScoped<AuditAndOutboxInterceptor>();
-        services.AddDbContext<AppDbContext>((serviceProvider, options) =>
+        services.AddDbContext<AgroTraceDbContext>((serviceProvider, options) =>
         {
             if (databaseOptions.Provider == DatabaseProvider.InMemory)
             {
@@ -40,20 +40,20 @@ public static class DependencyInjection
             {
                 options.UseSqlServer(
                     databaseOptions.ConnectionString,
-                    sql => sql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName));
+                    sql => sql.MigrationsAssembly(typeof(AgroTraceDbContext).Assembly.FullName));
             }
 
             options.AddInterceptors(serviceProvider.GetRequiredService<AuditAndOutboxInterceptor>());
         });
 
-        services.AddScoped<IUnitOfWork>(serviceProvider => serviceProvider.GetRequiredService<AppDbContext>());
+        services.AddScoped<IUnitOfWork>(serviceProvider => serviceProvider.GetRequiredService<AgroTraceDbContext>());
         services.AddScoped(typeof(IReadRepository<,>), typeof(ReadRepository<,>));
         services.AddScoped(typeof(IRepository<,>), typeof(Repository<,>));
-        services.AddScoped<ISampleRepository, SampleRepository>();
+        services.AddScoped<IFarmRepository, FarmRepository>();
         services.AddScoped<IOutboxStore, OutboxStore>();
         services.AddScoped<IEventPublisher, OutboxEventPublisher>();
         services.AddScoped<IDatabaseHealth, DatabaseHealth>();
-        services.AddScoped<IDataSeeder, SampleDataSeeder>();
+        services.AddScoped<IDataSeeder, FarmDataSeeder>();
         services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
 
         // Caché: en memoria del proceso. Redis se registraría aquí.

@@ -1,3 +1,4 @@
+using System.Security.Principal;
 using System.Text.Json;
 using AgroTrace.Application.Ports.Out;
 using AgroTrace.Domain.Common;
@@ -26,12 +27,13 @@ public sealed class AuditAndOutboxInterceptor : SaveChangesInterceptor
         _correlationIdAccessor = correlationIdAccessor;
     }
 
+
     public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData,
         InterceptionResult<int> result,
         CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is not AppDbContext context)
+        if (eventData.Context is not AgroTraceDbContext context)
         {
             return await base.SavingChangesAsync(eventData, result, cancellationToken);
         }

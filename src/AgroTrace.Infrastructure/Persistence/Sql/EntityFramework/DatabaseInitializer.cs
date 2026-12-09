@@ -5,11 +5,11 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework;
 
 public sealed class DatabaseInitializer : IDatabaseInitializer
 {
-    private readonly AppDbContext _context;
+    private readonly AgroTraceDbContext _context;
     private readonly PersistenceOptions _options;
     private readonly IReadOnlyCollection<IDataSeeder> _seeders;
 
-    public DatabaseInitializer(AppDbContext context, PersistenceOptions options, IEnumerable<IDataSeeder> seeders)
+    public DatabaseInitializer(AgroTraceDbContext context, PersistenceOptions options, IEnumerable<IDataSeeder> seeders)
     {
         _context = context;
         _options = options;

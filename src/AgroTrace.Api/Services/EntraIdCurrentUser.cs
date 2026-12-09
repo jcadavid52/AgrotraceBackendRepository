@@ -3,16 +3,17 @@ using AgroTrace.Application.Ports.Out;
 
 namespace AgroTrace.Api.Services;
 
-public sealed class CurrentUser : ICurrentUser
+public sealed class EntraIdCurrentUser : ICurrentUser
 {
     private readonly IHttpContextAccessor _accessor;
 
-    public CurrentUser(IHttpContextAccessor accessor) => _accessor = accessor;
+    public EntraIdCurrentUser(IHttpContextAccessor accessor) => _accessor = accessor;
 
     private ClaimsPrincipal? Principal => _accessor.HttpContext?.User;
 
     public string? UserId =>
-        Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? Principal?.FindFirst("sub")?.Value;
+        Principal?.FindFirst("oid")?.Value
+        ?? Principal?.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
 
     public string? UserName => Principal?.Identity?.Name;
 

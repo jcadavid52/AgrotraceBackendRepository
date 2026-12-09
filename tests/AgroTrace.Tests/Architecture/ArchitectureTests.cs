@@ -14,7 +14,7 @@ public sealed class ArchitectureTests
     private static readonly Assembly DomainAssembly = typeof(IClock).Assembly;
     private static readonly Assembly ApplicationAssembly = typeof(AgroTrace.Application.DependencyInjection).Assembly;
     private static readonly Assembly InfrastructureAssembly = typeof(AgroTrace.Infrastructure.DependencyInjection).Assembly;
-    private static readonly Assembly ApiAssembly = typeof(SamplesController).Assembly;
+    private static readonly Assembly ApiAssembly = typeof(FarmsController).Assembly;
 
     [Fact]
     public void Domain_DoesNotDependOnOuterLayersOrFrameworks()
