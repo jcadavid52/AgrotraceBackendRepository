@@ -1,4 +1,3 @@
-using System.Security.Principal;
 using System.Text.Json;
 using AgroTrace.Application.Ports.Out;
 using AgroTrace.Domain.Common;

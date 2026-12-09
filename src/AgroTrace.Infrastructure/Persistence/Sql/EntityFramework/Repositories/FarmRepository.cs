@@ -10,6 +10,9 @@ public class FarmRepository : Repository<Farm, Guid>, IFarmRepository
     {
     }
 
-    public Task<bool> ExistsWithNameAndCodeAsync(string name, string code, CancellationToken cancellationToken = default) =>
-        Set.AnyAsync(farm => farm.Name == name && farm.Code == code, cancellationToken);
+    public async Task<bool> ExistsWithNameAndCodeAsync(string name, string code, CancellationToken cancellationToken = default) =>
+        await Set.AnyAsync(farm => farm.Name == name && farm.Code == code, cancellationToken);
+
+    public async Task<bool> ExistsByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        await Set.AnyAsync(farm => farm.Id == id, cancellationToken);
 }

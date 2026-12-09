@@ -1,11 +1,9 @@
-using System.Text;
 using AgroTrace.Api.HealthChecks;
 using AgroTrace.Api.Middleware;
 using AgroTrace.Api.Services;
 using AgroTrace.Api.Startup;
 using AgroTrace.Api.Workers;
 using AgroTrace.Application.Ports.Out;
-using AgroTrace.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Diagnostics.HealthChecks;

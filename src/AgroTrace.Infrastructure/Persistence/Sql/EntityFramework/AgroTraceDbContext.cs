@@ -1,4 +1,7 @@
+using AgroTrace.Application.Exceptions;
+using AgroTrace.Domain.Aggregates.CropsVarieties;
 using AgroTrace.Domain.Aggregates.Farms;
+using AgroTrace.Domain.Aggregates.Plots;
 using AgroTrace.Domain.Exceptions;
 using AgroTrace.Domain.Repositories;
 using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Outbox;
@@ -14,6 +17,8 @@ public sealed class AgroTraceDbContext : DbContext, IUnitOfWork
     }
 
     public DbSet<Farm> Farms => Set<Farm>();
+    public DbSet<Plot> Plots => Set<Plot>();
+    public DbSet<CropVariety> CropVarieties => Set<CropVariety>();
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
@@ -34,6 +39,10 @@ public sealed class AgroTraceDbContext : DbContext, IUnitOfWork
             // El estado rastreado está obsoleto: se descarta antes de que el reintento lea de nuevo.
             ChangeTracker.Clear();
             throw new ConcurrencyConflictException(exception);
+        }
+        catch (DbUpdateException ex)
+        {
+            throw new RepositoryException("An error occurred while saving changes to the database.", ex);
         }
     }
 

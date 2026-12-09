@@ -22,6 +22,42 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.CropsVarieties.CropVariety", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("CropVarieties", "GestionFinca");
+                });
+
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Farms.Farm", b =>
                 {
                     b.Property<Guid>("Id")
@@ -61,6 +97,58 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .IsUnique();
 
                     b.ToTable("Farms", "GestionFinca");
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Plots.Plot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CropVarietyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("FarmId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Hectares")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("OperativeStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("CropVarietyId");
+
+                    b.HasIndex("FarmId");
+
+                    b.ToTable("Plots", "GestionFinca");
                 });
 
             modelBuilder.Entity("AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Outbox.OutboxMessage", b =>
@@ -132,6 +220,35 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
 
                     b.Navigation("Location")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Plots.Plot", b =>
+                {
+                    b.HasOne("AgroTrace.Domain.Aggregates.CropsVarieties.CropVariety", "CropVariety")
+                        .WithMany("Plots")
+                        .HasForeignKey("CropVarietyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AgroTrace.Domain.Aggregates.Farms.Farm", "Farm")
+                        .WithMany("Plots")
+                        .HasForeignKey("FarmId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CropVariety");
+
+                    b.Navigation("Farm");
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.CropsVarieties.CropVariety", b =>
+                {
+                    b.Navigation("Plots");
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Farms.Farm", b =>
+                {
+                    b.Navigation("Plots");
                 });
 #pragma warning restore 612, 618
         }

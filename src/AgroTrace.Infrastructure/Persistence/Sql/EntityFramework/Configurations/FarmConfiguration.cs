@@ -21,5 +21,11 @@ public sealed class FarmConfiguration : IEntityTypeConfiguration<Farm>
             location.Property(l => l.Altitude);
             location.Property(l => l.Description).HasMaxLength(500).IsRequired();
         });
+
+        //relaciones
+        builder.HasMany(farm => farm.Plots)
+            .WithOne(plot => plot.Farm)
+            .HasForeignKey(plot => plot.FarmId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
