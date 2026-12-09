@@ -101,6 +101,13 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
                 "CONCURRENCY_CONFLICT",
                 new Dictionary<string, string[]>()),
 
+            RepositoryException => (
+                StatusCodes.Status500InternalServerError,
+                "Repository Error",
+                GetDetail(exception, "Error al acceder al repositorio de datos."),
+                "REPOSITORY_ERROR",
+                new Dictionary<string, string[]>()),
+
             _ => (
                 StatusCodes.Status500InternalServerError,
                 "Internal server error",
