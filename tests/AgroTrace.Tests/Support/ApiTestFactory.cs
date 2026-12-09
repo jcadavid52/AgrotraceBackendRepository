@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Authentication;
+﻿using AgroTrace.Domain.Aggregates.CropsVarieties;
+using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -34,5 +36,21 @@ public sealed class ApiTestFactory : WebApplicationFactory<Program>
                 TestAuthHandler.SchemeName,
                 _ => { });
         });
+    }
+
+    /// <summary>
+    /// Inserta una variedad de cultivo en la base InMemory de la fábrica, ya que el entorno Test
+    /// no ejecuta los seeders (<c>AutomaticSeedData=false</c>).
+    /// </summary>
+    public async Task<Guid> SeedCropVarietyAsync()
+    {
+        using var scope = Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AgroTraceDbContext>();
+        var cropVariety = CropVariety.Create(Guid.NewGuid(), $"Variedad {Guid.NewGuid():N}");
+
+        context.CropVarieties.Add(cropVariety);
+        await context.SaveChangesAsync();
+
+        return cropVariety.Id;
     }
 }
