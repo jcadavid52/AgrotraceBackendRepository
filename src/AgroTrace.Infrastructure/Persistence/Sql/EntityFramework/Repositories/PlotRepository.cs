@@ -12,5 +12,8 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Repositories
 
         public async Task<bool> ExistsWithCodeAsync(string code, CancellationToken cancellationToken = default) =>
             await Set.AnyAsync(plot => plot.Code == code, cancellationToken);
+
+        public async Task<bool> ExistsByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+            await Set.AnyAsync(plot => plot.Id == id, cancellationToken);
     }
 }

@@ -1,6 +1,8 @@
 using AgroTrace.Application.Exceptions;
+using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
 using AgroTrace.Domain.Aggregates.CropsVarieties;
 using AgroTrace.Domain.Aggregates.Farms;
+using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Aggregates.Plots;
 using AgroTrace.Domain.Exceptions;
 using AgroTrace.Domain.Repositories;
@@ -19,6 +21,8 @@ public sealed class AgroTraceDbContext : DbContext, IUnitOfWork
     public DbSet<Farm> Farms => Set<Farm>();
     public DbSet<Plot> Plots => Set<Plot>();
     public DbSet<CropVariety> CropVarieties => Set<CropVariety>();
+    public DbSet<FertilizerProduct> FertilizerProducts => Set<FertilizerProduct>();
+    public DbSet<ApplicationFertilizer> ApplicationsFertilizers => Set<ApplicationFertilizer>();
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 

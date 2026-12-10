@@ -52,11 +52,14 @@ public static class DependencyInjection
         services.AddScoped<IFarmRepository, FarmRepository>();
         services.AddScoped<IPlotRepository, PlotRepository>();
         services.AddScoped<ICropVarietyRepository, CropVarietyRepository>();
+        services.AddScoped<IFertilizerProductRepository, FertilizerProductRepository>();
+        services.AddScoped<IApplicationFertilizerRepository, ApplicationFertilizerRepository>();
         services.AddScoped<IOutboxStore, OutboxStore>();
         services.AddScoped<IEventPublisher, OutboxEventPublisher>();
         services.AddScoped<IDatabaseHealth, DatabaseHealth>();
         services.AddScoped<IDataSeeder, FarmDataSeeder>();
         services.AddScoped<IDataSeeder, CropVarietyDataSeeder>();
+        services.AddScoped<IDataSeeder, FertilizerProductDataSeeder>();
         services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
 
         // Caché: en memoria del proceso. Redis se registraría aquí.

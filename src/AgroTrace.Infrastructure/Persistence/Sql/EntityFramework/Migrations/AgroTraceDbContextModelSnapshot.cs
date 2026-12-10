@@ -22,6 +22,61 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.ApplicationsFertilizers.ApplicationFertilizer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("DateTimeFinishGracePeriod")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("DateTimeStartApplyAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("DaysGracePeriod")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Dose")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("FertilizerProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Observation")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("PlotId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FertilizerProductId");
+
+                    b.HasIndex("PlotId");
+
+                    b.ToTable("ApplicationsFertilizers", "GestionFinca");
+                });
+
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.CropsVarieties.CropVariety", b =>
                 {
                     b.Property<Guid>("Id")
@@ -97,6 +152,45 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .IsUnique();
 
                     b.ToTable("Farms", "GestionFinca");
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.FertilizerProducts.FertilizerProduct", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("FertilizerProducts", "GestionFinca");
                 });
 
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Plots.Plot", b =>
@@ -187,6 +281,25 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                     b.HasIndex("ProcessedAt", "OccurredAt");
 
                     b.ToTable("OutboxMessages", (string)null);
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.ApplicationsFertilizers.ApplicationFertilizer", b =>
+                {
+                    b.HasOne("AgroTrace.Domain.Aggregates.FertilizerProducts.FertilizerProduct", "FertilizerProduct")
+                        .WithMany()
+                        .HasForeignKey("FertilizerProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AgroTrace.Domain.Aggregates.Plots.Plot", "Plot")
+                        .WithMany()
+                        .HasForeignKey("PlotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FertilizerProduct");
+
+                    b.Navigation("Plot");
                 });
 
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Farms.Farm", b =>
