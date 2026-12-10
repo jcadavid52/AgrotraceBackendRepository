@@ -39,7 +39,7 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(application => application.FertilizerProduct)
-                .WithMany()
+                .WithMany(product => product.ApplicationsFertilizers)
                 .HasForeignKey(application => application.FertilizerProductId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

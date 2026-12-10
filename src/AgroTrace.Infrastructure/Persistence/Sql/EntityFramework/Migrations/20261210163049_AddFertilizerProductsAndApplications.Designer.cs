@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
 {
     [DbContext(typeof(AgroTraceDbContext))]
-    [Migration("20261210152602_AddFertilizerProductsAndApplications")]
+    [Migration("20261210163049_AddFertilizerProductsAndApplications")]
     partial class AddFertilizerProductsAndApplications
     {
         /// <inheritdoc />
@@ -289,7 +289,7 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.ApplicationsFertilizers.ApplicationFertilizer", b =>
                 {
                     b.HasOne("AgroTrace.Domain.Aggregates.FertilizerProducts.FertilizerProduct", "FertilizerProduct")
-                        .WithMany()
+                        .WithMany("ApplicationsFertilizers")
                         .HasForeignKey("FertilizerProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -365,6 +365,11 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Farms.Farm", b =>
                 {
                     b.Navigation("Plots");
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.FertilizerProducts.FertilizerProduct", b =>
+                {
+                    b.Navigation("ApplicationsFertilizers");
                 });
 #pragma warning restore 612, 618
         }

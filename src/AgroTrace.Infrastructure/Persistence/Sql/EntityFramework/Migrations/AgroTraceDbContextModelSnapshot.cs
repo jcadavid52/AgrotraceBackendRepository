@@ -286,7 +286,7 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.ApplicationsFertilizers.ApplicationFertilizer", b =>
                 {
                     b.HasOne("AgroTrace.Domain.Aggregates.FertilizerProducts.FertilizerProduct", "FertilizerProduct")
-                        .WithMany()
+                        .WithMany("ApplicationsFertilizers")
                         .HasForeignKey("FertilizerProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -362,6 +362,11 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Farms.Farm", b =>
                 {
                     b.Navigation("Plots");
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.FertilizerProducts.FertilizerProduct", b =>
+                {
+                    b.Navigation("ApplicationsFertilizers");
                 });
 #pragma warning restore 612, 618
         }

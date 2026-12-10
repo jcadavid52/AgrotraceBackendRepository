@@ -1,3 +1,4 @@
+using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 
@@ -32,5 +33,6 @@ namespace AgroTrace.Domain.Aggregates.FertilizerProducts
 
         public string Name { get; private set; } = string.Empty;
         public TypeFertilizer Type { get; private set; }
+        public ICollection<ApplicationFertilizer> ApplicationsFertilizers { get; private set; } = new List<ApplicationFertilizer>();
     }
 }

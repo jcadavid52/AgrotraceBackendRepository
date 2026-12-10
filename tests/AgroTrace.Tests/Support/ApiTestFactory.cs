@@ -1,4 +1,5 @@
 ﻿using AgroTrace.Domain.Aggregates.CropsVarieties;
+using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
@@ -52,5 +53,20 @@ public sealed class ApiTestFactory : WebApplicationFactory<Program>
         await context.SaveChangesAsync();
 
         return cropVariety.Id;
+    }
+
+    /// <summary>
+    /// Inserta un producto fertilizante en la base InMemory de la fábrica.
+    /// </summary>
+    public async Task<Guid> SeedFertilizerProductAsync(TypeFertilizer type = TypeFertilizer.Foliar)
+    {
+        using var scope = Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AgroTraceDbContext>();
+        var product = FertilizerProduct.Create(Guid.NewGuid(), $"Fertilizante {Guid.NewGuid():N}", type);
+
+        context.FertilizerProducts.Add(product);
+        await context.SaveChangesAsync();
+
+        return product.Id;
     }
 }
