@@ -30,6 +30,8 @@ namespace AgroTrace.Domain.Aggregates.CropsVarieties
         }
 
         public string Name { get; private set; } = string.Empty;
-        public ICollection<Plot> Plots { get; private set; } = default!;
+
+        private readonly List<Plot> _plots = new();
+        public IReadOnlyCollection<Plot> Plots => _plots.AsReadOnly();
     }
 }

@@ -15,5 +15,13 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Repositories
 
         public async Task<bool> ExistsByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             await Set.AnyAsync(plot => plot.Id == id, cancellationToken);
+
+        public async Task<Plot?> GetByIdWithApplicationFertilizersAsync(Guid id, CancellationToken cancellationToken = default)
+        {
+            return await Set
+                .Include(plot => plot.ApplicationFertilizers)
+                .ThenInclude(applicationFertilizer => applicationFertilizer.FertilizerProduct)
+                .FirstOrDefaultAsync(plot => plot.Id == id, cancellationToken);
+        }
     }
 }

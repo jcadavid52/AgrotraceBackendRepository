@@ -22,7 +22,7 @@ public abstract class DomainException : Exception
     public IReadOnlyDictionary<string, string[]> Errors { get; }
 }
 
-public sealed class BusinessRuleException : DomainException
+public class BusinessRuleException : DomainException
 {
     public BusinessRuleException(string code, string message, string? title = null, Exception? inner = null)
         : base(code, message, title ?? "Regla de dominio incumplida", inner: inner)

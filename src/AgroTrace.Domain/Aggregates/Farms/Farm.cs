@@ -1,4 +1,5 @@
 using AgroTrace.Domain.Aggregates.Farms.Events;
+using AgroTrace.Domain.Aggregates.Gangs;
 using AgroTrace.Domain.Aggregates.Plots;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
@@ -46,6 +47,11 @@ namespace AgroTrace.Domain.Aggregates.Farms
         public string Name { get; private set; } = default!;
         public Location Location { get; private set; } = default!;
         public string Code { get; private set; } = default!;
-        public ICollection<Plot> Plots { get; private set; } = default!;
+
+        private readonly List<Plot> _plots = new();
+        public IReadOnlyCollection<Plot> Plots => _plots.AsReadOnly();
+
+        private readonly List<Gang> _gangs = new();
+        public IReadOnlyCollection<Gang> Gangs => _gangs.AsReadOnly();
     }
 }

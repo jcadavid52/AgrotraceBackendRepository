@@ -69,6 +69,11 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
             problemDetails.Extensions["errors"] = errors;
         }
 
+        if (exception is RestrictiveInputFoundException restrictiveEx)
+        {
+            problemDetails.Extensions["restrictiveInputDetail"] = restrictiveEx.RestrictiveInputDetail;
+        }
+
         return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
@@ -83,6 +88,13 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
             AppException ex => (
                 Normalize(ex.StatusCode),
                 ex.Title,
+                GetDetail(ex, ex.Message),
+                ex.Code,
+                ex.Errors),
+
+            RestrictiveInputFoundException ex => (
+                StatusCodes.Status422UnprocessableEntity,
+                ex.Title ?? "Lote bloqueado por período de carencia",
                 GetDetail(ex, ex.Message),
                 ex.Code,
                 ex.Errors),
