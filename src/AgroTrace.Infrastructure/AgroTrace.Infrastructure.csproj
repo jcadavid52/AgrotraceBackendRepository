@@ -20,4 +20,8 @@
     <ProjectReference Include="..\AgroTrace.Application\AgroTrace.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Persistence\Sql\EntityFramework\Migrations\" />
+  </ItemGroup>
+
 </Project>

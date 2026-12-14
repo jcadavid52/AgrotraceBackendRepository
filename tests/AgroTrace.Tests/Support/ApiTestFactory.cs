@@ -1,5 +1,8 @@
 ﻿using AgroTrace.Domain.Aggregates.CropsVarieties;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
+using AgroTrace.Domain.Aggregates.Gangs;
+using AgroTrace.Domain.Aggregates.Gangs.Entities;
+using AgroTrace.Domain.Common;
 using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
@@ -68,5 +71,27 @@ public sealed class ApiTestFactory : WebApplicationFactory<Program>
         await context.SaveChangesAsync();
 
         return product.Id;
+    }
+
+    /// <summary>
+    /// Inserta una cuadrilla con supervisor en la base InMemory de la fábrica.
+    /// </summary>
+    public async Task<Guid> SeedGangAsync(Guid farmId)
+    {
+        using var scope = Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AgroTraceDbContext>();
+        var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+        var gang = Gang.Create(
+            $"GANG-{Guid.NewGuid():N}",
+            $"Cuadrilla {Guid.NewGuid():N}",
+            Supervisor.Create($"Supervisor {Guid.NewGuid():N}"),
+            farmId,
+            clock,
+            null);
+
+        context.Gangs.Add(gang);
+        await context.SaveChangesAsync();
+
+        return gang.Id;
     }
 }
