@@ -1,9 +1,10 @@
 using AgroTrace.Domain.Aggregates.Farms;
-using AgroTrace.Domain.Aggregates.Gangs.Entities;
 using AgroTrace.Domain.Aggregates.HarvestsOrders;
 using AgroTrace.Domain.Aggregates.Gangs.Events;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
+using AgroTrace.Domain.Aggregates.Operators;
+using AgroTrace.Domain.Aggregates.Supervisors;
 
 namespace AgroTrace.Domain.Aggregates.Gangs
 {

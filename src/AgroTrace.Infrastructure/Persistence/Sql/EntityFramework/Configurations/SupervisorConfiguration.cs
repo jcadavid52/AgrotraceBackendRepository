@@ -1,4 +1,4 @@
-using AgroTrace.Domain.Aggregates.Gangs.Entities;
+using AgroTrace.Domain.Aggregates.Supervisors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

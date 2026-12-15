@@ -1,9 +1,10 @@
+using AgroTrace.Domain.Aggregates.Gangs;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 
-namespace AgroTrace.Domain.Aggregates.Gangs.Entities
+namespace AgroTrace.Domain.Aggregates.Operators
 {
-    public class Operator : AuditableEntity<Guid>
+    public class Operator : AuditableAggregateRoot<Guid>
     {
         private Operator() { }
         private Operator(string name) : base(Guid.NewGuid())

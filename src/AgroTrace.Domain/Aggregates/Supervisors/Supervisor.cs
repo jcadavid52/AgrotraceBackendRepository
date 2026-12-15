@@ -1,9 +1,10 @@
+using AgroTrace.Domain.Aggregates.Gangs;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 
-namespace AgroTrace.Domain.Aggregates.Gangs.Entities
+namespace AgroTrace.Domain.Aggregates.Supervisors
 {
-    public class Supervisor : AuditableEntity<Guid>
+    public class Supervisor : AuditableAggregateRoot<Guid>
     {
         private Supervisor() { }
 

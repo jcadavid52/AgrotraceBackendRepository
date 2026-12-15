@@ -1,5 +1,5 @@
 using AgroTrace.Domain.Aggregates.Gangs;
-using AgroTrace.Domain.Aggregates.Gangs.Entities;
+using AgroTrace.Domain.Aggregates.Supervisors;
 using AgroTrace.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;

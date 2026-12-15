@@ -1,6 +1,5 @@
 using AgroTrace.Domain.Aggregates.Farms;
 using AgroTrace.Domain.Aggregates.Gangs;
-using AgroTrace.Domain.Aggregates.Gangs.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

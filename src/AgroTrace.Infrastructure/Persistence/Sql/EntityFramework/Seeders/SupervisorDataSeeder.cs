@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
-using AgroTrace.Domain.Aggregates.Gangs.Entities;
+using AgroTrace.Domain.Aggregates.Supervisors;
 
 namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Seeders
 {
