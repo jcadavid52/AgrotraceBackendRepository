@@ -83,7 +83,7 @@ namespace AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder
                 request.DateStart,
                 request.TimeStart,
                 request.EstimatedGoalKilograms,
-                request.Observations,
+                request.Observations?.Trim(),
                 request.PlotId,
                 request.GangId,
                 request.CutType,

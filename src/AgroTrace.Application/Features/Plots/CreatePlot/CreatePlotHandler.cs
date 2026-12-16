@@ -31,8 +31,7 @@ namespace AgroTrace.Application.Features.Plots.CreatePlot
 
         public async Task<CreatePlotResult> Handle(CreatePlotCommand request, CancellationToken cancellationToken)
         {
-            string code = request.Code.Trim();
-            bool existingPlot = await _plotRepository.ExistsWithCodeAsync(code, cancellationToken);
+            bool existingPlot = await _plotRepository.ExistsWithCodeAsync(request.Code.Trim(), cancellationToken);
             bool existingFarm = await _farmRepository.ExistsByIdAsync(request.FarmId, cancellationToken);
             bool existingCropVariety = await _cropVarietyRepository.ExistsByIdAsync(request.CropVarietyId, cancellationToken);
 
@@ -53,7 +52,7 @@ namespace AgroTrace.Application.Features.Plots.CreatePlot
 
             var plot = Plot.Create(
                 request.Hectares,
-                code,
+                request.Code.Trim(),
                 request.FarmId,
                 request.CropVarietyId,
                 _clock,

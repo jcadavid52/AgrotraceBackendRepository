@@ -38,8 +38,8 @@ namespace AgroTrace.Domain.Aggregates.Gangs
                 throw new BusinessRuleException("GANG_FARM_REQUIRED", "El id de la finca es requerido.");
             }
 
-            Code = code.Trim();
-            Name = name.Trim();
+            Code = code;
+            Name = name;
             Active = true;
             FarmId = farmId;
             Supervisor = supervisor;
