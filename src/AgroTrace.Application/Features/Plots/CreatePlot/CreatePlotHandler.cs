@@ -31,10 +31,10 @@ namespace AgroTrace.Application.Features.Plots.CreatePlot
 
         public async Task<CreatePlotResult> Handle(CreatePlotCommand request, CancellationToken cancellationToken)
         {
-            var code = request.Code.Trim();
-            var existingPlot = await _plotRepository.ExistsWithCodeAsync(code, cancellationToken);
-            var existingFarm = await _farmRepository.ExistsByIdAsync(request.FarmId, cancellationToken);
-            var existingCropVariety = await _cropVarietyRepository.ExistsByIdAsync(request.CropVarietyId, cancellationToken);
+            string code = request.Code.Trim();
+            bool existingPlot = await _plotRepository.ExistsWithCodeAsync(code, cancellationToken);
+            bool existingFarm = await _farmRepository.ExistsByIdAsync(request.FarmId, cancellationToken);
+            bool existingCropVariety = await _cropVarietyRepository.ExistsByIdAsync(request.CropVarietyId, cancellationToken);
 
             if (existingPlot)
             {
