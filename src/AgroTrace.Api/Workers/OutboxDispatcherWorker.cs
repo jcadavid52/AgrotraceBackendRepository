@@ -1,6 +1,4 @@
-using AgroTrace.Application.Features.Outbox.DispatchOutbox;
 using AgroTrace.Infrastructure.Persistence;
-using MediatR;
 
 namespace AgroTrace.Api.Workers;
 

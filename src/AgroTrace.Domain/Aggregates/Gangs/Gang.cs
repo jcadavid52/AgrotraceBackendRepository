@@ -1,6 +1,5 @@
+using AgroTrace.Domain.Aggregates.Gangs.Entities;
 using AgroTrace.Domain.Aggregates.Gangs.Events;
-using AgroTrace.Domain.Aggregates.Operators;
-using AgroTrace.Domain.Aggregates.Supervisors;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 

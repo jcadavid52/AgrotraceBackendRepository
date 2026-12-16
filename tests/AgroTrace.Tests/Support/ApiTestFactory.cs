@@ -1,7 +1,7 @@
 using AgroTrace.Domain.Aggregates.CropsVarieties;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Aggregates.Gangs;
-using AgroTrace.Domain.Aggregates.Supervisors;
+using AgroTrace.Domain.Aggregates.Gangs.Entities;
 using AgroTrace.Domain.Common;
 using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework;
 using Microsoft.AspNetCore.Authentication;

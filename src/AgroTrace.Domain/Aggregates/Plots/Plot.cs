@@ -1,8 +1,3 @@
-using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
-using AgroTrace.Domain.Aggregates.CropsVarieties;
-using AgroTrace.Domain.Aggregates.Farms;
-using AgroTrace.Domain.Aggregates.HarvestsOrders;
-using AgroTrace.Domain.Aggregates.HarvestsOrders.Dtos;
 using AgroTrace.Domain.Aggregates.Plots.Events;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;

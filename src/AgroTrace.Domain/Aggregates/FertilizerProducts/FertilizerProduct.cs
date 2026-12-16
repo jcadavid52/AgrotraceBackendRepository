@@ -1,4 +1,3 @@
-using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 

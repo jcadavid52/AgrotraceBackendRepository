@@ -1,6 +1,4 @@
 using AgroTrace.Domain.Aggregates.Farms.Events;
-using AgroTrace.Domain.Aggregates.Gangs;
-using AgroTrace.Domain.Aggregates.Plots;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 

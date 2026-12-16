@@ -29,7 +29,7 @@ public sealed class AgroTraceDbContext : DbContext, IUnitOfWork
 
     public DbSet<Gang> Gangs => Set<Gang>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
-    
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AgroTraceDbContext).Assembly);

@@ -96,13 +96,15 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Supervisors",
+                name: "Gangs",
                 schema: "GestionCosecha",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     Active = table.Column<bool>(type: "bit", nullable: false),
+                    FarmId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     UpdatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
@@ -111,7 +113,14 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Supervisors", x => x.Id);
+                    table.PrimaryKey("PK_Gangs", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Gangs_Farms_FarmId",
+                        column: x => x.FarmId,
+                        principalSchema: "GestionFinca",
+                        principalTable: "Farms",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -140,7 +149,7 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         principalSchema: "GestionFinca",
                         principalTable: "CropVarieties",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Plots_Farms_FarmId",
                         column: x => x.FarmId,
@@ -151,39 +160,46 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Gangs",
+                name: "GangOperators",
                 schema: "GestionCosecha",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     Active = table.Column<bool>(type: "bit", nullable: false),
-                    SupervisorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    FarmId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    CreatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    UpdatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    UpdatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Version = table.Column<long>(type: "bigint", nullable: false)
+                    GangId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Gangs", x => x.Id);
+                    table.PrimaryKey("PK_GangOperators", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Gangs_Farms_FarmId",
-                        column: x => x.FarmId,
-                        principalSchema: "GestionFinca",
-                        principalTable: "Farms",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Gangs_Supervisors_SupervisorId",
-                        column: x => x.SupervisorId,
+                        name: "FK_GangOperators_Gangs_GangId",
+                        column: x => x.GangId,
                         principalSchema: "GestionCosecha",
-                        principalTable: "Supervisors",
+                        principalTable: "Gangs",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "GangSupervisors",
+                schema: "GestionCosecha",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Active = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_GangSupervisors", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_GangSupervisors_Gangs_Id",
+                        column: x => x.Id,
+                        principalSchema: "GestionCosecha",
+                        principalTable: "Gangs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -262,33 +278,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
-            migrationBuilder.CreateTable(
-                name: "Operators",
-                schema: "GestionCosecha",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Active = table.Column<bool>(type: "bit", nullable: false),
-                    GangId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    CreatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    UpdatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    UpdatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Version = table.Column<long>(type: "bigint", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Operators", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Operators_Gangs_GangId",
-                        column: x => x.GangId,
-                        principalSchema: "GestionCosecha",
-                        principalTable: "Gangs",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
             migrationBuilder.CreateIndex(
                 name: "IX_ApplicationsFertilizers_FertilizerProductId",
                 schema: "GestionFinca",
@@ -323,6 +312,12 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_GangOperators_GangId",
+                schema: "GestionCosecha",
+                table: "GangOperators",
+                column: "GangId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Gangs_Code",
                 schema: "GestionCosecha",
                 table: "Gangs",
@@ -336,13 +331,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                 column: "FarmId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Gangs_SupervisorId",
-                schema: "GestionCosecha",
-                table: "Gangs",
-                column: "SupervisorId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
                 name: "IX_HarvestOrders_GangId",
                 schema: "GestionCosecha",
                 table: "HarvestOrders",
@@ -353,12 +341,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                 schema: "GestionCosecha",
                 table: "HarvestOrders",
                 column: "PlotId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Operators_GangId",
-                schema: "GestionCosecha",
-                table: "Operators",
-                column: "GangId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_OutboxMessages_ProcessedAt_OccurredAt",
@@ -393,11 +375,15 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                 schema: "GestionFinca");
 
             migrationBuilder.DropTable(
-                name: "HarvestOrders",
+                name: "GangOperators",
                 schema: "GestionCosecha");
 
             migrationBuilder.DropTable(
-                name: "Operators",
+                name: "GangSupervisors",
+                schema: "GestionCosecha");
+
+            migrationBuilder.DropTable(
+                name: "HarvestOrders",
                 schema: "GestionCosecha");
 
             migrationBuilder.DropTable(
@@ -408,12 +394,12 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                 schema: "GestionFinca");
 
             migrationBuilder.DropTable(
-                name: "Plots",
-                schema: "GestionFinca");
-
-            migrationBuilder.DropTable(
                 name: "Gangs",
                 schema: "GestionCosecha");
+
+            migrationBuilder.DropTable(
+                name: "Plots",
+                schema: "GestionFinca");
 
             migrationBuilder.DropTable(
                 name: "CropVarieties",
@@ -422,10 +408,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
             migrationBuilder.DropTable(
                 name: "Farms",
                 schema: "GestionFinca");
-
-            migrationBuilder.DropTable(
-                name: "Supervisors",
-                schema: "GestionCosecha");
         }
     }
 }

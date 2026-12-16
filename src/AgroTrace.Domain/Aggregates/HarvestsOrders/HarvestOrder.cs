@@ -1,6 +1,4 @@
-using AgroTrace.Domain.Aggregates.Gangs;
 using AgroTrace.Domain.Aggregates.HarvestsOrders.Events;
-using AgroTrace.Domain.Aggregates.Plots;
 using AgroTrace.Domain.Common;
 
 namespace AgroTrace.Domain.Aggregates.HarvestsOrders

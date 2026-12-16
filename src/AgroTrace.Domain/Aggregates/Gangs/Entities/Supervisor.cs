@@ -1,7 +1,7 @@
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 
-namespace AgroTrace.Domain.Aggregates.Supervisors
+namespace AgroTrace.Domain.Aggregates.Gangs.Entities
 {
     public sealed class Supervisor : Entity<Guid>
     {

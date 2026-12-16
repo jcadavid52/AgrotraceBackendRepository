@@ -1,4 +1,3 @@
-using AgroTrace.Domain.Aggregates.Plots;
 using AgroTrace.Domain.Common;
 
 namespace AgroTrace.Domain.Aggregates.CropsVarieties
