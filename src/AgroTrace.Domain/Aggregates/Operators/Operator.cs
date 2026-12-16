@@ -23,24 +23,22 @@ namespace AgroTrace.Domain.Aggregates.Operators
             return new Operator(name);
         }
 
-        internal void AssignGang(Gang gang)
+        internal void AssignGang(Guid gangId)
         {
             if (!Active)
             {
                 throw new BusinessRuleException("OPERATOR_INACTIVE", "No puede asignar una cuadrilla a un operador inactivo");
             }
 
-            if (GangId.HasValue && GangId != gang.Id)
+            if (GangId.HasValue && GangId != gangId)
             {
                 throw new BusinessRuleException("OPERATOR_ALREADY_ASSIGNED", "El operador ya está asignado a otra cuadrilla");
             }
 
-            Gang = gang;
-            GangId = gang.Id;
+            GangId = gangId;
         }
         public string Name { get; private set; } = string.Empty;
         public bool Active { get; private set; }
         public Guid? GangId { get; private set; }
-        public Gang? Gang { get; private set; }
     }
 }

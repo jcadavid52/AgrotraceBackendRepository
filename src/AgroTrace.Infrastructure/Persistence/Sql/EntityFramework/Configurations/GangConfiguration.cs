@@ -1,5 +1,6 @@
 using AgroTrace.Domain.Aggregates.Farms;
 using AgroTrace.Domain.Aggregates.Gangs;
+using AgroTrace.Domain.Aggregates.Supervisors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -31,14 +32,14 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
                 .IsRequired();
 
             builder
-                .HasOne(g => g.Supervisor)
-                .WithOne(s => s.Gang)
+                .HasOne<Supervisor>()
+                .WithOne()
                 .HasForeignKey<Gang>(g => g.SupervisorId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder
-                .HasOne(g => g.Farm)
-                .WithMany(farm => farm.Gangs)
+                .HasOne<Farm>()
+                .WithMany()
                 .HasForeignKey(g => g.FarmId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

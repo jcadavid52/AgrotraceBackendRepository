@@ -2,7 +2,7 @@ using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
 using AgroTrace.Domain.Aggregates.CropsVarieties;
 using AgroTrace.Domain.Aggregates.Farms;
 using AgroTrace.Domain.Aggregates.HarvestsOrders;
-using AgroTrace.Domain.Aggregates.Plots.Dtos;
+using AgroTrace.Domain.Aggregates.HarvestsOrders.Dtos;
 using AgroTrace.Domain.Aggregates.Plots.Events;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
@@ -69,42 +69,10 @@ namespace AgroTrace.Domain.Aggregates.Plots
             return plot;
         }
 
-        public RestrictiveInputDetailDto? GetRestrictiveInput(DateOnly dateStartHarvestOrder)
-        {
-            var restrictiveInput = _applicationFertilizers
-                .Where(af => dateStartHarvestOrder <= DateOnly.FromDateTime(af.DateTimeFinishGracePeriod.DateTime))
-                .OrderByDescending(af => af.DateTimeFinishGracePeriod)
-                .FirstOrDefault();
-            
-            if (restrictiveInput == null)
-                return null;
-
-            int remainingDays =
-                DateOnly.FromDateTime(restrictiveInput.DateTimeFinishGracePeriod.DateTime)
-                .DayNumber - dateStartHarvestOrder.DayNumber;
-
-            return new RestrictiveInputDetailDto(
-                restrictiveInput.Id,
-                restrictiveInput.FertilizerProduct.Name,
-                restrictiveInput.FertilizerProduct.Type,
-                restrictiveInput.DateTimeStartApplyAt,
-                restrictiveInput.DaysGracePeriod,
-                restrictiveInput.DateTimeFinishGracePeriod,
-                remainingDays);
-        }
-
         public decimal Hectares { get; private set; }
         public string Code { get; private set; } = string.Empty;
         public OperativeStatus OperativeStatus { get; private set; }
         public Guid FarmId { get; private set; }
-        public Farm Farm { get; private set; } = default!;
         public Guid CropVarietyId { get; private set; }
-        public CropVariety CropVariety { get; private set; } = default!;
-
-        private readonly List<ApplicationFertilizer> _applicationFertilizers = new();
-        public IReadOnlyCollection<ApplicationFertilizer> ApplicationFertilizers => _applicationFertilizers.AsReadOnly();
-
-        private readonly List<HarvestOrder> _harvestOrders = new();
-        public IReadOnlyCollection<HarvestOrder> HarvestOrders => _harvestOrders.AsReadOnly();
     }
 }

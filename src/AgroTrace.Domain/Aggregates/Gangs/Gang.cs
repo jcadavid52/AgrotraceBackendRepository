@@ -37,9 +37,8 @@ namespace AgroTrace.Domain.Aggregates.Gangs
             Name = name;
             Active = true;
             FarmId = farmId;
-            Supervisor = supervisor;
             SupervisorId = supervisor.Id;
-            supervisor.AssignGang(this);
+            supervisor.AssignGang(this.Id);
         }
 
         public static Gang Create(
@@ -64,39 +63,27 @@ namespace AgroTrace.Domain.Aggregates.Gangs
             return gang;
         }
 
-        public void AgregarOperario(Operator operatorItem)
+        public void AddOperator(Guid operatorId, bool operatorIsActive)
         {
             if (!Active)
-            {
                 throw new BusinessRuleException("GANG_INACTIVE", "La cuadrilla está inactiva.");
-            }
 
-            if (!operatorItem.Active)
-            {
+            if (!operatorIsActive)
                 throw new BusinessRuleException("OPERATOR_INACTIVE", "El operario está inactivo.");
-            }
 
-            if (_operators.Any(o => o.Id == operatorItem.Id))
-            {
+            if (_operatorIds.Contains(operatorId))
                 throw new BusinessRuleException("OPERATOR_ALREADY_ASSIGNED", "El operario ya pertenece a esta cuadrilla.");
-            }
 
-            operatorItem.AssignGang(this);
-            _operators.Add(operatorItem);
+            _operatorIds.Add(operatorId);
         }
 
         public string Code { get; private set; } = string.Empty;
         public string Name { get; private set; } = string.Empty;
         public bool Active { get; private set; }
         public Guid SupervisorId { get; private set; }
-        public Supervisor Supervisor { get; private set; } = default!;
         public Guid FarmId { get; private set; }
-        public Farm Farm { get; private set; } = default!;
 
-        private readonly List<Operator> _operators = new();
-        public IReadOnlyCollection<Operator> Operators => _operators.AsReadOnly();
-
-        private readonly List<HarvestOrder> _harvestOrders = new();
-        public IReadOnlyCollection<HarvestOrder> HarvestOrders => _harvestOrders.AsReadOnly();
+        private readonly List<Guid> _operatorIds = new();
+        public IReadOnlyCollection<Guid> OperatorIds => _operatorIds.AsReadOnly();
     }
 }

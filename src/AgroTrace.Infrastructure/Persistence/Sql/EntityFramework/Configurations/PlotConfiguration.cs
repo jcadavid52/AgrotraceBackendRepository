@@ -1,3 +1,4 @@
+using AgroTrace.Domain.Aggregates.Farms;
 using AgroTrace.Domain.Aggregates.Plots;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -20,13 +21,13 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
             builder.Property(plot => plot.CropVarietyId).IsRequired();
 
             //relaciones
-            builder.HasOne(plot => plot.Farm)
-                .WithMany(farm => farm.Plots)
+            builder.HasOne<Farm>()
+                .WithMany()
                 .HasForeignKey(plot => plot.FarmId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasOne(plot => plot.CropVariety)
-                .WithMany(cropVariety => cropVariety.Plots)
+            builder.HasOne<Plot>()
+                .WithMany()
                 .HasForeignKey(plot => plot.CropVarietyId)
                 .OnDelete(DeleteBehavior.Cascade);
         }

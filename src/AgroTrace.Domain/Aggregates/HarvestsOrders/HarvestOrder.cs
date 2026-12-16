@@ -73,9 +73,6 @@ namespace AgroTrace.Domain.Aggregates.HarvestsOrders
         public string? Observations { get; private set; }
         public CutType CutType { get; private set; }
         public Guid PlotId { get; private set; }
-        public Plot Plot { get; private set; } = default!;
         public Guid GangId { get; private set; }
-        public Gang Gang { get; private set; } = default!;
-
     }
 }

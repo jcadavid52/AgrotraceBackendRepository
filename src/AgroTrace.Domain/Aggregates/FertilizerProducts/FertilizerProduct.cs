@@ -33,8 +33,5 @@ namespace AgroTrace.Domain.Aggregates.FertilizerProducts
 
         public string Name { get; private set; } = string.Empty;
         public TypeFertilizer Type { get; private set; }
-
-        private readonly List<ApplicationFertilizer> _applicationsFertilizers = new();
-        public IReadOnlyCollection<ApplicationFertilizer> ApplicationsFertilizers => _applicationsFertilizers.AsReadOnly();
     }
 }

@@ -1,6 +1,7 @@
 using AgroTrace.Application.Exceptions;
 using AgroTrace.Application.Ports.Out;
 using AgroTrace.Domain.Aggregates.HarvestsOrders;
+using AgroTrace.Domain.Aggregates.HarvestsOrders.Dtos;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 using AgroTrace.Domain.Repositories;
@@ -13,6 +14,7 @@ namespace AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder
         private readonly IHarvestOrderRepository _harvestOrderRepository;
         private readonly IPlotRepository _plotRepository;
         private readonly IGangRepository _gangRepository;
+        private readonly IApplicationFertilizerRepository _applicationFertilizerRepository;
         private readonly IClock _clock;
         private readonly ICorrelationIdAccessor _correlationIdAccessor;
 
@@ -20,12 +22,14 @@ namespace AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder
             IHarvestOrderRepository harvestOrderRepository,
             IPlotRepository plotRepository,
             IGangRepository gangRepository,
+            IApplicationFertilizerRepository applicationFertilizerRepository,
             IClock clock,
             ICorrelationIdAccessor correlationIdAccessor)
         {
             _harvestOrderRepository = harvestOrderRepository;
             _plotRepository = plotRepository;
             _gangRepository = gangRepository;
+            _applicationFertilizerRepository = applicationFertilizerRepository;
             _clock = clock;
             _correlationIdAccessor = correlationIdAccessor;
         }
@@ -34,26 +38,41 @@ namespace AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder
             CreateHarvestOrderCommand request,
             CancellationToken cancellationToken)
         {
-            var plot = await _plotRepository.GetByIdWithApplicationFertilizersAsync(request.PlotId, cancellationToken);
-            if (plot is null)
+            var plotExists = await _plotRepository.ExistsByIdAsync(request.PlotId, cancellationToken);
+            if (!plotExists)
             {
                 throw new NotFoundException(
                     "PLOT_NOT_FOUND",
                     "No se encontró el lote especificado.");
             }
 
-            var restrictiveInput = plot.GetRestrictiveInput(request.DateStart);
+            var restrictiveInput = await _applicationFertilizerRepository.GetRestrictiveByPlotAsync(request.PlotId, request.DateStart, cancellationToken);
 
             if (restrictiveInput != null)
             {
+                int remainingDays =
+                   DateOnly.FromDateTime(restrictiveInput.DateTimeFinishGracePeriod.DateTime)
+                   .DayNumber - request.DateStart.DayNumber;
+
+                restrictiveInput = restrictiveInput with { RemainingDays = remainingDays };
+
+                var restrictiveInputDetailDto = new RestrictiveInputDetailDto(
+                        restrictiveInput.ApplicationFertilizerId,
+                        restrictiveInput.FertilizerProductName,
+                        restrictiveInput.TypeFertilizer,
+                        restrictiveInput.DateStartApplyAt,
+                        restrictiveInput.DaysGracePeriod,
+                        restrictiveInput.DateTimeFinishGracePeriod,
+                        remainingDays);
+
                 throw new RestrictiveInputFoundException(
                     "RESTRICTIVE_INPUT_FOUND",
                     "Se encontró un producto restringido para la fecha de inicio de la cosecha.",
-                    restrictiveInput);
+                    restrictiveInputDetailDto);
             }
 
-            var gang = await _gangRepository.GetByIdAsync(request.GangId, cancellationToken);
-            if (gang is null)
+            var gangExists = await _gangRepository.ExistsByIdAsync(request.GangId, cancellationToken);
+            if (!gangExists)
             {
                 throw new NotFoundException(
                     "GANG_NOT_FOUND",

@@ -24,23 +24,23 @@ namespace AgroTrace.Domain.Aggregates.Supervisors
             return new Supervisor(name);
         }
 
-        internal void AssignGang(Gang gang)
+        internal void AssignGang(Guid gangId)
         {
             if (!Active)
             {
                 throw new BusinessRuleException("SUPERVISOR_INACTIVE", "No puede asignar una cuadrilla a un supervisor inactivo");
             }
 
-            if (Gang is not null && Gang.Id != gang.Id)
+            if (GangId.HasValue && GangId != gangId)
             {
                 throw new BusinessRuleException("SUPERVISOR_ALREADY_ASSIGNED", "El supervisor ya está asignado a otra cuadrilla");
             }
 
-            Gang = gang;
+            GangId = gangId;
         }
 
         public string Name { get; private set; } = string.Empty;
         public bool Active { get; private set; }
-        public Gang? Gang { get; private set; }
+        public Guid? GangId { get; private set; }
     }
 }

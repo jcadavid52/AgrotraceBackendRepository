@@ -1,4 +1,5 @@
 using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
+using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Aggregates.Plots;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -35,12 +36,12 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
                 .IsRequired();
 
             builder.HasOne(application => application.Plot)
-                .WithMany(plot => plot.ApplicationFertilizers)
+                .WithMany()
                 .HasForeignKey(application => application.PlotId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(application => application.FertilizerProduct)
-                .WithMany(product => product.ApplicationsFertilizers)
+            builder.HasOne<FertilizerProduct>()
+                .WithMany()
                 .HasForeignKey(application => application.FertilizerProductId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

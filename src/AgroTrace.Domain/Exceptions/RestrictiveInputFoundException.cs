@@ -1,4 +1,4 @@
-using AgroTrace.Domain.Aggregates.Plots.Dtos;
+using AgroTrace.Domain.Aggregates.HarvestsOrders.Dtos;
 
 namespace AgroTrace.Domain.Exceptions
 {

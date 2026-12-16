@@ -1,4 +1,4 @@
-﻿using AgroTrace.Domain.Aggregates.FertilizerProducts;
+using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -20,11 +20,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
 
             builder.HasIndex(product => product.Name)
                 .IsUnique();
-
-            builder.HasMany(product => product.ApplicationsFertilizers)
-                .WithOne(application => application.FertilizerProduct)
-                .HasForeignKey(application => application.FertilizerProductId)
-                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

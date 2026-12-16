@@ -37,14 +37,14 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
                 .IsRequired();
 
             builder
-                .HasOne(h => h.Plot)
-                .WithMany(plot => plot.HarvestOrders)
+                .HasOne<Plot>()
+                .WithMany()
                 .HasForeignKey(h => h.PlotId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder
-                .HasOne(h => h.Gang)
-                .WithMany(gang => gang.HarvestOrders)
+                .HasOne<Gang>()
+                .WithMany()
                 .HasForeignKey(h => h.GangId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
