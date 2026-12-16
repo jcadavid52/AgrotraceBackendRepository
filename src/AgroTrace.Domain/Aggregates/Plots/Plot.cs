@@ -46,14 +46,14 @@ namespace AgroTrace.Domain.Aggregates.Plots
             Guid farmId,
             Guid cropVarietyId,
             IClock clock,
-            string? CorrelationId)
+            string? correlationId)
         {
             var plot = new Plot(Id, hectares, code, OperativeStatus.Active, farmId, cropVarietyId);
 
             plot.Raise(new PlotCreatedEvent(
                 plot.Id,
                 clock,
-                CorrelationId,
+                correlationId,
                 plot.Code,
                 plot.OperativeStatus,
                 plot.Hectares,
