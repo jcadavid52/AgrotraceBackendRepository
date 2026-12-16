@@ -27,24 +27,24 @@ public sealed class OutboxDispatcherWorker : BackgroundService
 
         using var timer = new PeriodicTimer(interval);
 
-        while (!stoppingToken.IsCancellationRequested &&
-               await timer.WaitForNextTickAsync(stoppingToken))
-        {
-            try
-            {
-                await using var scope = _scopeFactory.CreateAsyncScope();
-                var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+        //while (!stoppingToken.IsCancellationRequested &&
+        //       await timer.WaitForNextTickAsync(stoppingToken))
+        //{
+        //    try
+        //    {
+        //        await using var scope = _scopeFactory.CreateAsyncScope();
+        //        var sender = scope.ServiceProvider.GetRequiredService<ISender>();
 
-                await sender.Send(new DispatchOutboxCommand(), stoppingToken);
-            }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                break;
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception, "Error al despachar el outbox");
-            }
-        }
+        //        await sender.Send(new DispatchOutboxCommand(), stoppingToken);
+        //    }
+        //    catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        //    {
+        //        break;
+        //    }
+        //    catch (Exception exception)
+        //    {
+        //        _logger.LogError(exception, "Error al despachar el outbox");
+        //    }
+        //}
     }
 }
