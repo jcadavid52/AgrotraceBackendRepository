@@ -27,7 +27,7 @@ public sealed class FarmDataSeeder : IDataSeeder
         }
 
         var location = Location.Create(4.6097, -90.0, "Bogotá, Cundinamarca", 90);
-        var farm = Farm.Create(Guid.NewGuid(), "Granja de ejemplo", location, "GR-EJEMPLO", _clock, null);
+        var farm = Farm.Create("Granja de ejemplo", location, "GR-EJEMPLO", _clock, null);
         _logger.LogInformation("Seeding farm id: {FarmId}", farm.Id);
 
         await _context.Set<Farm>().AddAsync(farm, cancellationToken);

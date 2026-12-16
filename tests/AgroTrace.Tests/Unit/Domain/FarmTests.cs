@@ -14,7 +14,7 @@ public sealed class FarmTests
     [Fact]
     public void Create_RaisesCreatedEventWithNameAndCode()
     {
-        var farm = Farm.Create(Guid.NewGuid(), "Granja El Roble", _location, "GR-001", _clock, "corr-1");
+        var farm = Farm.Create("Granja El Roble", _location, "GR-001", _clock, "corr-1");
 
         farm.DomainEvents.ShouldHaveSingleItem();
 
@@ -28,7 +28,7 @@ public sealed class FarmTests
     [Fact]
     public void Create_UsesClockForEventTimestamp()
     {
-        var farm = Farm.Create(Guid.NewGuid(), "Granja El Roble", _location, "GR-001", _clock, null);
+        var farm = Farm.Create("Granja El Roble", _location, "GR-001", _clock, null);
 
         farm.DomainEvents.Single().OccurredAt.ShouldBe(_clock.UtcNow);
     }
@@ -39,7 +39,7 @@ public sealed class FarmTests
     public void Create_WithBlankName_ThrowsBusinessRuleException(string name)
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            Farm.Create(Guid.NewGuid(), name, _location, "GR-001", _clock, null));
+            Farm.Create(name, _location, "GR-001", _clock, null));
 
         exception.Code.ShouldBe("NAME_FARM_REQUIRED");
     }
@@ -50,7 +50,7 @@ public sealed class FarmTests
     public void Create_WithBlankCode_ThrowsBusinessRuleException(string code)
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            Farm.Create(Guid.NewGuid(), "Granja El Roble", _location, code, _clock, null));
+            Farm.Create("Granja El Roble", _location, code, _clock, null));
 
         exception.Code.ShouldBe("CODE_FARM_REQUIRED");
     }
@@ -59,7 +59,7 @@ public sealed class FarmTests
     public void Create_WithoutLocation_ThrowsBusinessRuleException()
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            Farm.Create(Guid.NewGuid(), "Granja El Roble", null!, "GR-001", _clock, null));
+            Farm.Create("Granja El Roble", null!, "GR-001", _clock, null));
 
         exception.Code.ShouldBe("LOCATION_FARM_REQUIRED");
     }

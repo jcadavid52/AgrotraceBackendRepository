@@ -11,13 +11,12 @@ namespace AgroTrace.Domain.Aggregates.Plots
         }
 
         private Plot(
-            Guid Id,
             decimal hectares,
             string code,
             OperativeStatus operativeStatus,
             Guid farmId,
             Guid cropVarietyId)
-            : base(Id)
+            : base(Guid.NewGuid())
         {
 
             if (hectares <= 0)
@@ -40,7 +39,6 @@ namespace AgroTrace.Domain.Aggregates.Plots
         }
 
         public static Plot Create(
-            Guid Id,
             decimal hectares,
             string code,
             Guid farmId,
@@ -48,7 +46,7 @@ namespace AgroTrace.Domain.Aggregates.Plots
             IClock clock,
             string? correlationId)
         {
-            var plot = new Plot(Id, hectares, code, OperativeStatus.Active, farmId, cropVarietyId);
+            var plot = new Plot(hectares, code, OperativeStatus.Active, farmId, cropVarietyId);
 
             plot.Raise(new PlotCreatedEvent(
                 plot.Id,

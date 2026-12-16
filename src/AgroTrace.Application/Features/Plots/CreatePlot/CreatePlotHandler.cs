@@ -52,7 +52,6 @@ namespace AgroTrace.Application.Features.Plots.CreatePlot
             }
 
             var plot = Plot.Create(
-                Guid.NewGuid(),
                 request.Hectares,
                 code,
                 request.FarmId,

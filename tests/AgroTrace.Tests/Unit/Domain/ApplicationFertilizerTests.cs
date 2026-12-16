@@ -1,4 +1,4 @@
-﻿using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
+using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Exceptions;
 using Shouldly;
@@ -21,7 +21,6 @@ public sealed class ApplicationFertilizerTests
     public void Create_CalculatesGracePeriodByType(TypeFertilizer type, int expectedDays)
     {
         var application = ApplicationFertilizer.Create(
-            Guid.NewGuid(),
             3.5m,
             DateApplyAt,
             TimeApplyAt,
@@ -44,7 +43,6 @@ public sealed class ApplicationFertilizerTests
     public void Create_WithNullObservation_AllowsNull()
     {
         var application = ApplicationFertilizer.Create(
-            Guid.NewGuid(),
             1m,
             DateApplyAt,
             TimeApplyAt,
@@ -62,7 +60,7 @@ public sealed class ApplicationFertilizerTests
     public void Create_WithNonPositiveDose_ThrowsBusinessRuleException(decimal dose)
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            ApplicationFertilizer.Create(Guid.NewGuid(), dose, DateApplyAt, TimeApplyAt, null, PlotId, ProductId, TypeFertilizer.Foliar));
+            ApplicationFertilizer.Create(dose, DateApplyAt, TimeApplyAt, null, PlotId, ProductId, TypeFertilizer.Foliar));
 
         exception.Code.ShouldBe("APPLICATION_FERTILIZER_DOSE_INVALID");
     }
@@ -71,7 +69,7 @@ public sealed class ApplicationFertilizerTests
     public void Create_WithDefaultDate_ThrowsBusinessRuleException()
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            ApplicationFertilizer.Create(Guid.NewGuid(), 1m, default, TimeApplyAt, null, PlotId, ProductId, TypeFertilizer.Foliar));
+            ApplicationFertilizer.Create(1m, default, TimeApplyAt, null, PlotId, ProductId, TypeFertilizer.Foliar));
 
         exception.Code.ShouldBe("APPLICATION_FERTILIZER_DATE_REQUIRED");
     }
@@ -82,7 +80,7 @@ public sealed class ApplicationFertilizerTests
     public void Create_WithBlankObservation_ThrowsBusinessRuleException(string observation)
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            ApplicationFertilizer.Create(Guid.NewGuid(), 1m, DateApplyAt, TimeApplyAt, observation, PlotId, ProductId, TypeFertilizer.Foliar));
+            ApplicationFertilizer.Create(1m, DateApplyAt, TimeApplyAt, observation, PlotId, ProductId, TypeFertilizer.Foliar));
 
         exception.Code.ShouldBe("APPLICATION_FERTILIZER_OBSERVATION_INVALID");
     }
@@ -91,7 +89,7 @@ public sealed class ApplicationFertilizerTests
     public void Create_WithEmptyPlotId_ThrowsBusinessRuleException()
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            ApplicationFertilizer.Create(Guid.NewGuid(), 1m, DateApplyAt, TimeApplyAt, null, Guid.Empty, ProductId, TypeFertilizer.Foliar));
+            ApplicationFertilizer.Create(1m, DateApplyAt, TimeApplyAt, null, Guid.Empty, ProductId, TypeFertilizer.Foliar));
 
         exception.Code.ShouldBe("APPLICATION_FERTILIZER_PLOT_ID_REQUIRED");
     }
@@ -100,7 +98,7 @@ public sealed class ApplicationFertilizerTests
     public void Create_WithEmptyFertilizerProductId_ThrowsBusinessRuleException()
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            ApplicationFertilizer.Create(Guid.NewGuid(), 1m, DateApplyAt, TimeApplyAt, null, PlotId, Guid.Empty, TypeFertilizer.Foliar));
+            ApplicationFertilizer.Create(1m, DateApplyAt, TimeApplyAt, null, PlotId, Guid.Empty, TypeFertilizer.Foliar));
 
         exception.Code.ShouldBe("APPLICATION_FERTILIZER_FERTILIZER_PRODUCT_ID_REQUIRED");
     }
@@ -111,7 +109,7 @@ public sealed class ApplicationFertilizerTests
         var invalidType = (TypeFertilizer)999;
 
         var exception = Should.Throw<BusinessRuleException>(() =>
-            ApplicationFertilizer.Create(Guid.NewGuid(), 1m, DateApplyAt, TimeApplyAt, null, PlotId, ProductId, invalidType));
+            ApplicationFertilizer.Create(1m, DateApplyAt, TimeApplyAt, null, PlotId, ProductId, invalidType));
 
         exception.Code.ShouldBe("APPLICATION_FERTILIZER_TYPE_INVALID");
     }

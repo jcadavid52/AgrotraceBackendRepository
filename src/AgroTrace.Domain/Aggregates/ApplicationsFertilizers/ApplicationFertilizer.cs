@@ -11,14 +11,13 @@ namespace AgroTrace.Domain.Aggregates.ApplicationsFertilizers
         }
 
         private ApplicationFertilizer(
-            Guid id,
             decimal dose,
             DateOnly dateStartApplyAt,
             TimeOnly timeStartApplyAt,
             string? observation,
             Guid plotId,
             Guid fertilizerProductId,
-            TypeFertilizer typeFertilizer) : base(id)
+            TypeFertilizer typeFertilizer) : base(Guid.NewGuid())
         {
             if (dose <= 0)
                 throw new BusinessRuleException("APPLICATION_FERTILIZER_DOSE_INVALID", "La dosis debe ser mayor a cero.");
@@ -45,7 +44,6 @@ namespace AgroTrace.Domain.Aggregates.ApplicationsFertilizers
         }
 
         public static ApplicationFertilizer Create(
-            Guid id,
             decimal dose,
             DateOnly dateStartApplyAt,
             TimeOnly timeStartApplyAt,
@@ -55,7 +53,6 @@ namespace AgroTrace.Domain.Aggregates.ApplicationsFertilizers
             TypeFertilizer typeFertilizer)
         {
             return new ApplicationFertilizer(
-                id,
                 dose,
                 dateStartApplyAt,
                 timeStartApplyAt,

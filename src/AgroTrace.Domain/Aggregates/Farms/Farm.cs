@@ -8,11 +8,10 @@ namespace AgroTrace.Domain.Aggregates.Farms
     {
         private Farm() { }
         private Farm(
-            Guid Id,
             string name,
             Location location,
             string code
-            ) : base(Id)
+            ) : base(Guid.NewGuid())
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new BusinessRuleException("NAME_FARM_REQUIRED", "El nombre de la finca es obligatorio.");
@@ -29,7 +28,6 @@ namespace AgroTrace.Domain.Aggregates.Farms
         }
 
         public static Farm Create(
-            Guid Id,
             string name,
             Location location,
             string code,
@@ -37,7 +35,7 @@ namespace AgroTrace.Domain.Aggregates.Farms
             string? correlationId
             )
         {
-            var farm = new Farm(Id, name, location, code);
+            var farm = new Farm(name, location, code);
             farm.Raise(new FarmCreatedEvent(farm.Id, clock, correlationId, farm.Name, farm.Code));
             return farm;
         }

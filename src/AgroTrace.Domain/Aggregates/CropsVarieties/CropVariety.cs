@@ -9,8 +9,7 @@ namespace AgroTrace.Domain.Aggregates.CropsVarieties
         }
 
         private CropVariety(
-            Guid id,
-            string name) : base(id)
+            string name) : base(Guid.NewGuid())
         {
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -21,10 +20,9 @@ namespace AgroTrace.Domain.Aggregates.CropsVarieties
         }
 
         public static CropVariety Create(
-            Guid id,
             string name)
         {
-            var cropVariety = new CropVariety(id, name);
+            var cropVariety = new CropVariety(name);
             return cropVariety;
         }
 

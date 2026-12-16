@@ -43,7 +43,6 @@ namespace AgroTrace.Application.Features.ApplicationsFertilizers.CreateApplicati
             }
 
             var applicationFertilizer = ApplicationFertilizer.Create(
-                Guid.NewGuid(),
                 request.Dose,
                 request.DateApplyAt,
                 request.TimeApplyAt,

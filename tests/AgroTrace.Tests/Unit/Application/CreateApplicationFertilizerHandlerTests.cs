@@ -1,4 +1,4 @@
-﻿using AgroTrace.Application.Exceptions;
+using AgroTrace.Application.Exceptions;
 using AgroTrace.Application.Features.ApplicationsFertilizers.CreateApplicationFertilizer;
 using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
@@ -24,11 +24,14 @@ public sealed class CreateApplicationFertilizerHandlerTests
     [Fact]
     public async Task Handle_ValidCommand_AddsApplicationAndReturnsResult()
     {
-        var product = FertilizerProduct.Create(ProductId, "Nutribalance Foliar", TypeFertilizer.Foliar);
+        var product = FertilizerProduct.Create("Nutribalance Foliar", TypeFertilizer.Foliar);
         _productRepository.GetByIdAsync(ProductId, Arg.Any<CancellationToken>()).Returns(product);
         _plotRepository.ExistsByIdAsync(PlotId, Arg.Any<CancellationToken>()).Returns(true);
 
-        var command = new CreateApplicationFertilizerCommandBuilder().Build();
+        var command = new CreateApplicationFertilizerCommandBuilder()
+            .WithFertilizerProductId(ProductId)
+            .WithPlotId(PlotId)
+            .Build();
         var result = await CreateHandler().Handle(command, CancellationToken.None);
 
         result.Id.ShouldNotBe(Guid.Empty);
@@ -50,7 +53,7 @@ public sealed class CreateApplicationFertilizerHandlerTests
     [Fact]
     public async Task Handle_UnknownProduct_ThrowsNotFoundAndDoesNotAdd()
     {
-        _productRepository.GetByIdAsync(ProductId, Arg.Any<CancellationToken>()).Returns((FertilizerProduct?)null);
+        _productRepository.GetByIdAsync(Guid.NewGuid(), Arg.Any<CancellationToken>()).Returns((FertilizerProduct?)null);
 
         var exception = await Should.ThrowAsync<NotFoundException>(() =>
             CreateHandler().Handle(new CreateApplicationFertilizerCommandBuilder().Build(), CancellationToken.None));
@@ -63,7 +66,7 @@ public sealed class CreateApplicationFertilizerHandlerTests
     [Fact]
     public async Task Handle_UnknownPlot_ThrowsNotFoundAndDoesNotAdd()
     {
-        var product = FertilizerProduct.Create(ProductId, "Nutribalance Foliar", TypeFertilizer.Foliar);
+        var product = FertilizerProduct.Create("Nutribalance Foliar", TypeFertilizer.Foliar);
         _productRepository.GetByIdAsync(ProductId, Arg.Any<CancellationToken>()).Returns(product);
         _plotRepository.ExistsByIdAsync(PlotId, Arg.Any<CancellationToken>()).Returns(false);
 

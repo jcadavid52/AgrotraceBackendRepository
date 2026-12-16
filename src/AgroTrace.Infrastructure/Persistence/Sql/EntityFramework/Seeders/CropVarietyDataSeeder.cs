@@ -25,9 +25,9 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Seeders
                 return;
             }
 
-            var hass = CropVariety.Create(Guid.NewGuid(), "Aguacate Hass");
+            var hass = CropVariety.Create("Aguacate Hass");
             _logger.LogInformation("Seeding crop variety id: {CropVarietyId}", hass.Id);
-            var gulupa = CropVariety.Create(Guid.NewGuid(), "Aguacate Gulupa");
+            var gulupa = CropVariety.Create("Aguacate Gulupa");
             _logger.LogInformation("Seeding crop variety id: {CropVarietyId}", gulupa.Id);
 
             await _context.Set<CropVariety>().AddRangeAsync(hass, gulupa);

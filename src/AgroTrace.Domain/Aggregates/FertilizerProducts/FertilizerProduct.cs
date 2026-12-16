@@ -9,9 +9,8 @@ namespace AgroTrace.Domain.Aggregates.FertilizerProducts
         {
         }
         private FertilizerProduct(
-            Guid id,
             string name,
-            TypeFertilizer type) : base(id)
+            TypeFertilizer type) : base(Guid.NewGuid())
         {
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -23,11 +22,10 @@ namespace AgroTrace.Domain.Aggregates.FertilizerProducts
         }
 
         public static FertilizerProduct Create(
-            Guid id,
             string name,
             TypeFertilizer type)
         {
-            return new FertilizerProduct(id, name, type);
+            return new FertilizerProduct(name, type);
         }
 
         public string Name { get; private set; } = string.Empty;

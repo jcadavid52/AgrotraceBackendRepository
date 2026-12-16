@@ -40,7 +40,7 @@ public sealed class CreateFarmHandler : IRequestHandler<CreateFarmCommand, Creat
             locationDto.Description.Trim(),
             locationDto.Altitude);
 
-        var farm = Farm.Create(Guid.NewGuid(), name, location, code, _clock, _correlationIdAccessor.CorrelationId);
+        var farm = Farm.Create(name, location, code, _clock, _correlationIdAccessor.CorrelationId);
 
         await _repository.AddAsync(farm, cancellationToken);
 
