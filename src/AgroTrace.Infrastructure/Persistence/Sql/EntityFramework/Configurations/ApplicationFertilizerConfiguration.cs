@@ -35,7 +35,7 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
             builder.Property(application => application.FertilizerProductId)
                 .IsRequired();
 
-            builder.HasOne(application => application.Plot)
+            builder.HasOne<Plot>()
                 .WithMany()
                 .HasForeignKey(application => application.PlotId)
                 .OnDelete(DeleteBehavior.Restrict);

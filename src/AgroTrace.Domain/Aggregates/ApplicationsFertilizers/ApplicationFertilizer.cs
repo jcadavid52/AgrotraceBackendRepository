@@ -1,5 +1,4 @@
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
-using AgroTrace.Domain.Aggregates.Plots;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 
@@ -104,7 +103,6 @@ namespace AgroTrace.Domain.Aggregates.ApplicationsFertilizers
         public int DaysGracePeriod { get; private set; }
         public string? Observation { get; private set; }
         public Guid PlotId { get; private set; }
-        public Plot Plot { get; private set; } = default!;
         public Guid FertilizerProductId { get; private set; }
     }
 }

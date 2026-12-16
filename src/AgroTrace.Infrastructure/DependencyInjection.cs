@@ -62,8 +62,6 @@ public static class DependencyInjection
         services.AddScoped<IDataSeeder, FarmDataSeeder>();
         services.AddScoped<IDataSeeder, CropVarietyDataSeeder>();
         services.AddScoped<IDataSeeder, FertilizerProductDataSeeder>();
-        services.AddScoped<IDataSeeder, OperatorDataSeeder>();
-        services.AddScoped<IDataSeeder, SupervisorDataSeeder>();
         services.AddScoped<IDataSeeder, GangDataSeeder>();
         services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
 
