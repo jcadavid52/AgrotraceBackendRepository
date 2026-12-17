@@ -1,3 +1,4 @@
+using AgroTrace.Domain.Aggregates.HarvestsOrders.Entities;
 using AgroTrace.Domain.Aggregates.HarvestsOrders.Events;
 using AgroTrace.Domain.Common;
 
@@ -59,6 +60,22 @@ namespace AgroTrace.Domain.Aggregates.HarvestsOrders
             return harvestOrder;
         }
 
+        public void CreateCollection(
+            IClock clock,
+            Guid operatorId,
+            int quantiyCrates,
+            decimal weightKilograms,
+            string? correlationId,
+            DateOnly dateCollection,
+            TimeOnly timeCollection,
+            IBusinessTimeZone businessTimeZone)
+        {
+            var harvestCollection = HarvestCollection.Create(operatorId, quantiyCrates, weightKilograms, dateCollection, timeCollection, businessTimeZone);
+            _harvestCollections.Add(harvestCollection);
+            CumulativeKilograms = (CumulativeKilograms ?? 0m) + harvestCollection.WeightKilograms;
+            this.Raise(new CreatedRecollectionEvent(harvestCollection.Id, clock, correlationId));
+        }
+
         public DateTimeOffset DateTimeStart { get; private set; }
         public decimal? CumulativeKilograms { get; private set; }
         public decimal EstimatedGoalKilograms { get; private set; }
@@ -66,5 +83,9 @@ namespace AgroTrace.Domain.Aggregates.HarvestsOrders
         public CutType CutType { get; private set; }
         public Guid PlotId { get; private set; }
         public Guid GangId { get; private set; }
+
+        private readonly List<HarvestCollection> _harvestCollections = new();
+        public IReadOnlyCollection<HarvestCollection> HarvestCollections => _harvestCollections.AsReadOnly();
+        public IReadOnlyCollection<Guid> HarvestCollectionsIds => _harvestCollections.Select(o => o.Id).ToList().AsReadOnly();
     }
 }
