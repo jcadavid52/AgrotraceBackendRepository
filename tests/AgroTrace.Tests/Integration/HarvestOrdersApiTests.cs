@@ -11,6 +11,7 @@ using AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder;
 using AgroTrace.Application.Features.Plots.CreatePlot;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Aggregates.HarvestsOrders;
+using AgroTrace.Domain.Common;
 using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework;
 using AgroTrace.Tests.Support;
 using Microsoft.EntityFrameworkCore;
@@ -23,11 +24,13 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
 {
     private readonly ApiTestFactory _factory;
     private readonly HttpClient _client;
+    private readonly IBusinessTimeZone _businessTimeZone;
 
     public HarvestOrdersApiTests(ApiTestFactory factory)
     {
         _factory = factory;
         _client = factory.CreateClient();
+        _businessTimeZone = factory.Services.GetRequiredService<IBusinessTimeZone>();
     }
 
     [Fact]
@@ -44,7 +47,7 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var created = await response.Content.ReadFromJsonAsync<CreateHarvestOrderResult>(TestJson.Options);
         created.ShouldNotBeNull();
         created.Id.ShouldNotBe(Guid.Empty);
-        created.DateTimeStart.ShouldBe(ToLocal(request.DateStart, request.TimeStart));
+        created.DateTimeStart.ShouldBe(_businessTimeZone.ToDateTimeOffset(request.DateStart, request.TimeStart));
         created.EstimatedGoalKilograms.ShouldBe(request.EstimatedGoalKilograms);
         created.Observations.ShouldBe(request.Observations);
         created.CutType.ShouldBe(request.CutType);
@@ -211,11 +214,5 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
             observations,
             CutType.FIRST_EXPORT,
             gangId);
-
-    private static DateTimeOffset ToLocal(DateOnly date, TimeOnly time)
-    {
-        var dateTime = date.ToDateTime(time);
-        return new DateTimeOffset(dateTime, TimeZoneInfo.Local.GetUtcOffset(dateTime));
-    }
 }
 
