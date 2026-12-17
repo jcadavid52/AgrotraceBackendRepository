@@ -17,7 +17,7 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
             builder.Property(plot => plot.Code).IsRequired().HasMaxLength(50);
             builder.HasIndex(plot => plot.Code).IsUnique();
             builder.Property(plot => plot.Hectares).IsRequired().HasPrecision(18, 4);
-            builder.Property(plot => plot.OperativeStatus).IsRequired();
+            builder.Property(plot => plot.OperativeStatus).IsRequired().HasConversion<string>().HasMaxLength(50);
             builder.Property(plot => plot.FarmId).IsRequired();
             builder.Property(plot => plot.CropVarietyId).IsRequired();
 

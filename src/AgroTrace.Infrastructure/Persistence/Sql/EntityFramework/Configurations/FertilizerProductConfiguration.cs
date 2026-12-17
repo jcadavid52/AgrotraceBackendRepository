@@ -16,7 +16,9 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
                 .HasMaxLength(100);
 
             builder.Property(product => product.Type)
-                .IsRequired();
+                .IsRequired()
+                .HasConversion<string>()
+                .HasMaxLength(50);
 
             builder.HasIndex(product => product.Name)
                 .IsUnique();

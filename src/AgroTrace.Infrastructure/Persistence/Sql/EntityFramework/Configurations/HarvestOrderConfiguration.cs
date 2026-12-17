@@ -28,7 +28,9 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
                 .HasMaxLength(1000);
 
             builder.Property(h => h.CutType)
-                .IsRequired();
+                .IsRequired()
+                .HasConversion<string>()
+                .HasMaxLength(50);
 
             builder.Property(h => h.PlotId)
                 .IsRequired();
