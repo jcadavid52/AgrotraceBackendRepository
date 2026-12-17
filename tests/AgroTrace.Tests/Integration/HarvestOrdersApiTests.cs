@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AgroTrace.Api.Contracts.ApplicationsFertilizers;
@@ -103,7 +103,7 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var detail = problem.GetProperty("restrictiveInputDetail");
         detail.GetProperty("applicationFertilizerId").GetString().ShouldBe(applicationId.ToString());
         detail.GetProperty("fertilizerProductName").GetString().ShouldNotBeNullOrWhiteSpace();
-        detail.GetProperty("typeFertilizer").GetInt32().ShouldBe((int)TypeFertilizer.Foliar);
+        detail.GetProperty("typeFertilizer").GetString().ShouldBe(TypeFertilizer.Foliar.ToString());
         detail.GetProperty("daysGracePeriod").GetInt32().ShouldBe(5);
         detail.GetProperty("remainingDays").GetInt32().ShouldBe(3);
     }

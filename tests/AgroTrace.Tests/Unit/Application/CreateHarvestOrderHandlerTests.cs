@@ -1,4 +1,4 @@
-﻿using AgroTrace.Application.Exceptions;
+using AgroTrace.Application.Exceptions;
 using AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder;
 using AgroTrace.Application.Ports.Out;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
@@ -119,7 +119,7 @@ public sealed class CreateHarvestOrderHandlerTests
         exception.Code.ShouldBe("RESTRICTIVE_INPUT_FOUND");
         exception.RestrictiveInputDetail.ApplicationFertilizerId.ShouldBe(restrictiveInput.ApplicationFertilizerId);
         exception.RestrictiveInputDetail.FertilizerProductName.ShouldBe("Fertilizante Foliar");
-        exception.RestrictiveInputDetail.TypeFertilizer.ShouldBe(TypeFertilizer.Foliar);
+        exception.RestrictiveInputDetail.TypeFertilizer.ShouldBe("Foliar");
         exception.RestrictiveInputDetail.DaysGracePeriod.ShouldBe(5);
         exception.RestrictiveInputDetail.DateTimeFinishGracePeriod
             .ShouldBe(_businessTimeZone.ToDateTimeOffset(new DateOnly(2026, 12, 10), new TimeOnly(10, 0, 0)).AddDays(5));
@@ -179,7 +179,7 @@ public sealed class CreateHarvestOrderHandlerTests
         return new RestrictiveInputDetailDto(
             Guid.NewGuid(),
             "Fertilizante Foliar",
-            TypeFertilizer.Foliar,
+            "Foliar",
             _businessTimeZone.ToDateTimeOffset(dateApplyAt, new TimeOnly(10, 0, 0)),
             5,
             _businessTimeZone.ToDateTimeOffset(dateApplyAt.AddDays(5), new TimeOnly(10, 0, 0)),

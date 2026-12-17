@@ -35,7 +35,7 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Repositories
                     (a, p) => new RestrictiveInputDetailDto(
                         a.Id,
                         p.Name,
-                        p.Type,
+                        p.Type.ToString(),
                         a.DateTimeStartApplyAt,
                         a.DaysGracePeriod,
                         a.DateTimeFinishGracePeriod,
