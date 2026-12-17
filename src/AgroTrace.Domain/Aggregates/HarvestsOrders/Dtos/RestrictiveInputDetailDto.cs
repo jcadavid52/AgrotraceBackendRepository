@@ -1,5 +1,3 @@
-using AgroTrace.Domain.Aggregates.FertilizerProducts;
-
 namespace AgroTrace.Domain.Aggregates.HarvestsOrders.Dtos
 {
     public record RestrictiveInputDetailDto(

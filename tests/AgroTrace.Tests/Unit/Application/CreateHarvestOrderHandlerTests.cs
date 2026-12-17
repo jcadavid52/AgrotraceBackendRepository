@@ -1,7 +1,6 @@
 using AgroTrace.Application.Exceptions;
 using AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder;
 using AgroTrace.Application.Ports.Out;
-using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Aggregates.HarvestsOrders;
 using AgroTrace.Domain.Aggregates.HarvestsOrders.Dtos;
 using AgroTrace.Domain.Aggregates.HarvestsOrders.Events;
