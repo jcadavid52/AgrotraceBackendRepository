@@ -8,7 +8,9 @@ using AgroTrace.Application.Features.ApplicationsFertilizers.CreateApplicationFe
 using AgroTrace.Application.Features.Farms.CreateFarm;
 using AgroTrace.Application.Features.Plots.CreatePlot;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
+using AgroTrace.Domain.Common;
 using AgroTrace.Tests.Support;
+using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
 namespace AgroTrace.Tests.Integration;
@@ -17,11 +19,13 @@ public sealed class ApplicationFertilizersApiTests : IClassFixture<ApiTestFactor
 {
     private readonly ApiTestFactory _factory;
     private readonly HttpClient _client;
+    private readonly IBusinessTimeZone _businessTimeZone;
 
     public ApplicationFertilizersApiTests(ApiTestFactory factory)
     {
         _factory = factory;
         _client = factory.CreateClient();
+        _businessTimeZone = factory.Services.GetRequiredService<IBusinessTimeZone>();
     }
 
     [Fact]
@@ -34,13 +38,13 @@ public sealed class ApplicationFertilizersApiTests : IClassFixture<ApiTestFactor
         var response = await _client.PostAsJsonAsync($"/api/v1/plots/{plotId}/applications-fertilizers", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var created = await response.Content.ReadFromJsonAsync<CreateApplicationFertilizerResult>();
+        var created = await response.Content.ReadFromJsonAsync<CreateApplicationFertilizerResult>(TestJson.Options);
         created.ShouldNotBeNull();
         created.Id.ShouldNotBe(Guid.Empty);
         created.Dose.ShouldBe(request.Dose);
         created.DaysGracePeriod.ShouldBe(5);
-        created.DateTimeStartApplyAt.ShouldBe(ToLocal(request.DateApplyAt, request.TimeApplyAt));
-        created.DateTimeFinishGracePeriod.ShouldBe(ToLocal(request.DateApplyAt, request.TimeApplyAt).AddDays(5));
+        created.DateTimeStartApplyAt.ShouldBe(_businessTimeZone.ToDateTimeOffset(request.DateApplyAt, request.TimeApplyAt));
+        created.DateTimeFinishGracePeriod.ShouldBe(_businessTimeZone.ToDateTimeOffset(request.DateApplyAt.AddDays(5), request.TimeApplyAt));
     }
 
     [Fact]
@@ -52,7 +56,7 @@ public sealed class ApplicationFertilizersApiTests : IClassFixture<ApiTestFactor
         var response = await _client.PostAsJsonAsync($"/api/v1/plots/{Guid.NewGuid()}/applications-fertilizers", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestJson.Options);
         problem.GetProperty("code").GetString().ShouldBe("PLOT_NOT_FOUND");
     }
 
@@ -65,7 +69,7 @@ public sealed class ApplicationFertilizersApiTests : IClassFixture<ApiTestFactor
         var response = await _client.PostAsJsonAsync($"/api/v1/plots/{plotId}/applications-fertilizers", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestJson.Options);
         problem.GetProperty("code").GetString().ShouldBe("FERTILIZER_PRODUCT_NOT_FOUND");
     }
 
@@ -81,7 +85,7 @@ public sealed class ApplicationFertilizersApiTests : IClassFixture<ApiTestFactor
             (decimal)dose,
             new DateOnly(2026, 12, 10),
             new TimeOnly(15, 44, 40),
-            "Observación");
+            "ObservaciÃ³n");
 
         var response = await _client.PostAsJsonAsync($"/api/v1/plots/{plotId}/applications-fertilizers", request);
 
@@ -114,7 +118,7 @@ public sealed class ApplicationFertilizersApiTests : IClassFixture<ApiTestFactor
         var response = await _client.PostAsJsonAsync($"/api/v1/farms/{farmId}/plots", request);
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        var plot = await response.Content.ReadFromJsonAsync<CreatePlotResult>();
+        var plot = await response.Content.ReadFromJsonAsync<CreatePlotResult>(TestJson.Options);
         plot.ShouldNotBeNull();
         return plot.Id;
     }
@@ -129,7 +133,7 @@ public sealed class ApplicationFertilizersApiTests : IClassFixture<ApiTestFactor
         var response = await _client.PostAsJsonAsync("/api/v1/farms", request);
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        var farm = await response.Content.ReadFromJsonAsync<CreateFarmResult>();
+        var farm = await response.Content.ReadFromJsonAsync<CreateFarmResult>(TestJson.Options);
         farm.ShouldNotBeNull();
         return farm.Id;
     }
@@ -141,10 +145,5 @@ public sealed class ApplicationFertilizersApiTests : IClassFixture<ApiTestFactor
             new DateOnly(2026, 12, 10),
             new TimeOnly(15, 44, 40),
             "Aplicar en la tarde");
-
-    private static DateTimeOffset ToLocal(DateOnly date, TimeOnly time)
-    {
-        var dateTime = date.ToDateTime(time);
-        return new DateTimeOffset(dateTime, TimeZoneInfo.Local.GetUtcOffset(dateTime));
-    }
 }
+

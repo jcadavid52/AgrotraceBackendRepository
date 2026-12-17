@@ -1,9 +1,11 @@
 using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
+using AgroTrace.Domain.Aggregates.HarvestsOrders.Dtos;
 
 namespace AgroTrace.Domain.Repositories
 {
     public interface IApplicationFertilizerRepository : IRepository<ApplicationFertilizer, Guid>
     {
-        Task<IEnumerable<ApplicationFertilizer>> GetDateTimeFinishGracePeriodByPlotIdAsync(Guid plotId, CancellationToken cancellationToken = default);
+        Task<RestrictiveInputDetailDto?> GetRestrictiveByPlotAsync(
+        Guid plotId, DateOnly date, CancellationToken cancellationToken = default);
     }
 }

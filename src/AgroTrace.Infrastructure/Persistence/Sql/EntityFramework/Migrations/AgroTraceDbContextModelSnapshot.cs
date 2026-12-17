@@ -172,8 +172,10 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
@@ -191,83 +193,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .IsUnique();
 
                     b.ToTable("FertilizerProducts", "GestionFinca");
-                });
-
-            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Gangs.Entities.Operator", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("Active")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("CreatedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid?>("GangId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<DateTimeOffset?>("UpdatedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("UpdatedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<long>("Version")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GangId");
-
-                    b.ToTable("Operators", "GestionCosecha");
-                });
-
-            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Gangs.Entities.Supervisor", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("Active")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("CreatedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<DateTimeOffset?>("UpdatedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("UpdatedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<long>("Version")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Supervisors", "GestionCosecha");
                 });
 
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Gangs.Gang", b =>
@@ -299,9 +224,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<Guid>("SupervisorId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -318,9 +240,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .IsUnique();
 
                     b.HasIndex("FarmId");
-
-                    b.HasIndex("SupervisorId")
-                        .IsUnique();
 
                     b.ToTable("Gangs", "GestionCosecha");
                 });
@@ -342,8 +261,10 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
 
-                    b.Property<int>("CutType")
-                        .HasColumnType("int");
+                    b.Property<string>("CutType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTimeOffset>("DateTimeStart")
                         .HasColumnType("datetimeoffset");
@@ -409,8 +330,10 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<int>("OperativeStatus")
-                        .HasColumnType("int");
+                    b.Property<string>("OperativeStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
@@ -474,21 +397,17 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
 
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.ApplicationsFertilizers.ApplicationFertilizer", b =>
                 {
-                    b.HasOne("AgroTrace.Domain.Aggregates.FertilizerProducts.FertilizerProduct", "FertilizerProduct")
-                        .WithMany("ApplicationsFertilizers")
+                    b.HasOne("AgroTrace.Domain.Aggregates.FertilizerProducts.FertilizerProduct", null)
+                        .WithMany()
                         .HasForeignKey("FertilizerProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("AgroTrace.Domain.Aggregates.Plots.Plot", "Plot")
-                        .WithMany("ApplicationFertilizers")
+                    b.HasOne("AgroTrace.Domain.Aggregates.Plots.Plot", null)
+                        .WithMany()
                         .HasForeignKey("PlotId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("FertilizerProduct");
-
-                    b.Navigation("Plot");
                 });
 
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Farms.Farm", b =>
@@ -524,107 +443,96 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Gangs.Entities.Operator", b =>
-                {
-                    b.HasOne("AgroTrace.Domain.Aggregates.Gangs.Gang", "Gang")
-                        .WithMany("Operators")
-                        .HasForeignKey("GangId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Gang");
-                });
-
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Gangs.Gang", b =>
                 {
-                    b.HasOne("AgroTrace.Domain.Aggregates.Farms.Farm", "Farm")
-                        .WithMany("Gangs")
+                    b.HasOne("AgroTrace.Domain.Aggregates.Farms.Farm", null)
+                        .WithMany()
                         .HasForeignKey("FarmId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("AgroTrace.Domain.Aggregates.Gangs.Entities.Supervisor", "Supervisor")
-                        .WithOne("Gang")
-                        .HasForeignKey("AgroTrace.Domain.Aggregates.Gangs.Gang", "SupervisorId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                    b.OwnsMany("AgroTrace.Domain.Aggregates.Gangs.Entities.Operator", "Operators", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<bool>("Active")
+                                .HasColumnType("bit");
+
+                            b1.Property<Guid>("GangId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(150)
+                                .HasColumnType("nvarchar(150)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("GangId");
+
+                            b1.ToTable("GangOperators", "GestionCosecha");
+
+                            b1.WithOwner()
+                                .HasForeignKey("GangId");
+                        });
+
+                    b.OwnsOne("AgroTrace.Domain.Aggregates.Gangs.Entities.Supervisor", "Supervisor", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<bool>("Active")
+                                .HasColumnType("bit");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(150)
+                                .HasColumnType("nvarchar(150)");
+
+                            b1.HasKey("Id");
+
+                            b1.ToTable("GangSupervisors", "GestionCosecha");
+
+                            b1.WithOwner()
+                                .HasForeignKey("Id");
+                        });
+
+                    b.Navigation("Operators");
+
+                    b.Navigation("Supervisor")
                         .IsRequired();
-
-                    b.Navigation("Farm");
-
-                    b.Navigation("Supervisor");
                 });
 
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.HarvestsOrders.HarvestOrder", b =>
                 {
-                    b.HasOne("AgroTrace.Domain.Aggregates.Gangs.Gang", "Gang")
-                        .WithMany("HarvestOrders")
+                    b.HasOne("AgroTrace.Domain.Aggregates.Gangs.Gang", null)
+                        .WithMany()
                         .HasForeignKey("GangId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("AgroTrace.Domain.Aggregates.Plots.Plot", "Plot")
-                        .WithMany("HarvestOrders")
+                    b.HasOne("AgroTrace.Domain.Aggregates.Plots.Plot", null)
+                        .WithMany()
                         .HasForeignKey("PlotId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("Gang");
-
-                    b.Navigation("Plot");
                 });
 
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Plots.Plot", b =>
                 {
-                    b.HasOne("AgroTrace.Domain.Aggregates.CropsVarieties.CropVariety", "CropVariety")
-                        .WithMany("Plots")
+                    b.HasOne("AgroTrace.Domain.Aggregates.CropsVarieties.CropVariety", null)
+                        .WithMany()
                         .HasForeignKey("CropVarietyId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("AgroTrace.Domain.Aggregates.Farms.Farm", "Farm")
-                        .WithMany("Plots")
+                    b.HasOne("AgroTrace.Domain.Aggregates.Farms.Farm", null)
+                        .WithMany()
                         .HasForeignKey("FarmId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("CropVariety");
-
-                    b.Navigation("Farm");
-                });
-
-            modelBuilder.Entity("AgroTrace.Domain.Aggregates.CropsVarieties.CropVariety", b =>
-                {
-                    b.Navigation("Plots");
-                });
-
-            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Farms.Farm", b =>
-                {
-                    b.Navigation("Gangs");
-
-                    b.Navigation("Plots");
-                });
-
-            modelBuilder.Entity("AgroTrace.Domain.Aggregates.FertilizerProducts.FertilizerProduct", b =>
-                {
-                    b.Navigation("ApplicationsFertilizers");
-                });
-
-            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Gangs.Entities.Supervisor", b =>
-                {
-                    b.Navigation("Gang");
-                });
-
-            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Gangs.Gang", b =>
-                {
-                    b.Navigation("HarvestOrders");
-
-                    b.Navigation("Operators");
-                });
-
-            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Plots.Plot", b =>
-                {
-                    b.Navigation("ApplicationFertilizers");
-
-                    b.Navigation("HarvestOrders");
                 });
 #pragma warning restore 612, 618
         }

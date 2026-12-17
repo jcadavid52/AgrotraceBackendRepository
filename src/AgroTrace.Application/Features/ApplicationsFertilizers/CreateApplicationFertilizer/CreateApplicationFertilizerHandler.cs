@@ -1,5 +1,6 @@
 using AgroTrace.Application.Exceptions;
 using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
+using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Repositories;
 using MediatR;
 
@@ -11,15 +12,18 @@ namespace AgroTrace.Application.Features.ApplicationsFertilizers.CreateApplicati
         private readonly IApplicationFertilizerRepository _applicationFertilizerRepository;
         private readonly IFertilizerProductRepository _fertilizerProductRepository;
         private readonly IPlotRepository _plotRepository;
+        private readonly IBusinessTimeZone _businessTimeZone;
 
         public CreateApplicationFertilizerHandler(
             IApplicationFertilizerRepository applicationFertilizerRepository,
             IFertilizerProductRepository fertilizerProductRepository,
-            IPlotRepository plotRepository)
+            IPlotRepository plotRepository,
+            IBusinessTimeZone businessTimeZone)
         {
             _applicationFertilizerRepository = applicationFertilizerRepository;
             _fertilizerProductRepository = fertilizerProductRepository;
             _plotRepository = plotRepository;
+            _businessTimeZone = businessTimeZone;
         }
 
         public async Task<CreateApplicationFertilizerResult> Handle(
@@ -43,14 +47,14 @@ namespace AgroTrace.Application.Features.ApplicationsFertilizers.CreateApplicati
             }
 
             var applicationFertilizer = ApplicationFertilizer.Create(
-                Guid.NewGuid(),
                 request.Dose,
                 request.DateApplyAt,
                 request.TimeApplyAt,
                 request.Observation,
                 request.PlotId,
                 request.FertilizerProductId,
-                fertilizerProduct.Type);
+                fertilizerProduct.Type,
+                _businessTimeZone);
 
             await _applicationFertilizerRepository.AddAsync(applicationFertilizer, cancellationToken);
 

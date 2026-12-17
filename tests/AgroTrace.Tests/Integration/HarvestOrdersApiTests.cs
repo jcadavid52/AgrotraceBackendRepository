@@ -11,6 +11,7 @@ using AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder;
 using AgroTrace.Application.Features.Plots.CreatePlot;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Aggregates.HarvestsOrders;
+using AgroTrace.Domain.Common;
 using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework;
 using AgroTrace.Tests.Support;
 using Microsoft.EntityFrameworkCore;
@@ -23,11 +24,13 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
 {
     private readonly ApiTestFactory _factory;
     private readonly HttpClient _client;
+    private readonly IBusinessTimeZone _businessTimeZone;
 
     public HarvestOrdersApiTests(ApiTestFactory factory)
     {
         _factory = factory;
         _client = factory.CreateClient();
+        _businessTimeZone = factory.Services.GetRequiredService<IBusinessTimeZone>();
     }
 
     [Fact]
@@ -41,10 +44,10 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/plots/{plotId}/harvest-orders", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var created = await response.Content.ReadFromJsonAsync<CreateHarvestOrderResult>();
+        var created = await response.Content.ReadFromJsonAsync<CreateHarvestOrderResult>(TestJson.Options);
         created.ShouldNotBeNull();
         created.Id.ShouldNotBe(Guid.Empty);
-        created.DateTimeStart.ShouldBe(ToLocal(request.DateStart, request.TimeStart));
+        created.DateTimeStart.ShouldBe(_businessTimeZone.ToDateTimeOffset(request.DateStart, request.TimeStart));
         created.EstimatedGoalKilograms.ShouldBe(request.EstimatedGoalKilograms);
         created.Observations.ShouldBe(request.Observations);
         created.CutType.ShouldBe(request.CutType);
@@ -66,7 +69,7 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/plots/{Guid.NewGuid()}/harvest-orders", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestJson.Options);
         problem.GetProperty("code").GetString().ShouldBe("PLOT_NOT_FOUND");
     }
 
@@ -80,7 +83,7 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/plots/{plotId}/harvest-orders", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestJson.Options);
         problem.GetProperty("code").GetString().ShouldBe("GANG_NOT_FOUND");
     }
 
@@ -97,13 +100,13 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/plots/{plotId}/harvest-orders", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestJson.Options);
         problem.GetProperty("code").GetString().ShouldBe("RESTRICTIVE_INPUT_FOUND");
 
         var detail = problem.GetProperty("restrictiveInputDetail");
         detail.GetProperty("applicationFertilizerId").GetString().ShouldBe(applicationId.ToString());
         detail.GetProperty("fertilizerProductName").GetString().ShouldNotBeNullOrWhiteSpace();
-        detail.GetProperty("typeFertilizer").GetInt32().ShouldBe((int)TypeFertilizer.Foliar);
+        detail.GetProperty("typeFertilizer").GetString().ShouldBe(TypeFertilizer.Foliar.ToString());
         detail.GetProperty("daysGracePeriod").GetInt32().ShouldBe(5);
         detail.GetProperty("remainingDays").GetInt32().ShouldBe(3);
     }
@@ -162,7 +165,7 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync("/api/v1/farms", request);
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        var farm = await response.Content.ReadFromJsonAsync<CreateFarmResult>();
+        var farm = await response.Content.ReadFromJsonAsync<CreateFarmResult>(TestJson.Options);
         farm.ShouldNotBeNull();
         return farm.Id;
     }
@@ -175,7 +178,7 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/farms/{farmId}/plots", request);
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        var plot = await response.Content.ReadFromJsonAsync<CreatePlotResult>();
+        var plot = await response.Content.ReadFromJsonAsync<CreatePlotResult>(TestJson.Options);
         plot.ShouldNotBeNull();
         return plot.Id;
     }
@@ -187,14 +190,14 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
             3.5m,
             new DateOnly(2026, 12, 10),
             new TimeOnly(10, 0, 0),
-            "Aplicación inicial");
+            "AplicaciÃ³n inicial");
 
         var response = await _client.PostAsJsonAsync(
             $"/api/v1/plots/{plotId}/applications-fertilizers",
             request);
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        var created = await response.Content.ReadFromJsonAsync<CreateApplicationFertilizerResult>();
+        var created = await response.Content.ReadFromJsonAsync<CreateApplicationFertilizerResult>(TestJson.Options);
         created.ShouldNotBeNull();
         return created.Id;
     }
@@ -211,10 +214,5 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
             observations,
             CutType.FIRST_EXPORT,
             gangId);
-
-    private static DateTimeOffset ToLocal(DateOnly date, TimeOnly time)
-    {
-        var dateTime = date.ToDateTime(time);
-        return new DateTimeOffset(dateTime, TimeZoneInfo.Local.GetUtcOffset(dateTime));
-    }
 }
+

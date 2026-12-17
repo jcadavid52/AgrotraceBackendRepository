@@ -1,4 +1,4 @@
-﻿using AgroTrace.Domain.Aggregates.FertilizerProducts;
+using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -27,11 +27,11 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Seeders
 
             var products = new[]
             {
-                FertilizerProduct.Create(Guid.NewGuid(), "Nutribalance Foliar", TypeFertilizer.Foliar),
-                FertilizerProduct.Create(Guid.NewGuid(), "AgroRoot Edáfico", TypeFertilizer.Edaphic),
-                FertilizerProduct.Create(Guid.NewGuid(), "BioCompost Orgánico", TypeFertilizer.Organic),
-                FertilizerProduct.Create(Guid.NewGuid(), "MicroGrow Biológico", TypeFertilizer.Biological),
-                FertilizerProduct.Create(Guid.NewGuid(), "FertiDrip Fertirriego", TypeFertilizer.Fertigation)
+                FertilizerProduct.Create("Nutribalance Foliar", TypeFertilizer.Foliar),
+                FertilizerProduct.Create("AgroRoot Edáfico", TypeFertilizer.Edaphic),
+                FertilizerProduct.Create("BioCompost Orgánico", TypeFertilizer.Organic),
+                FertilizerProduct.Create("MicroGrow Biológico", TypeFertilizer.Biological),
+                FertilizerProduct.Create("FertiDrip Fertirriego", TypeFertilizer.Fertigation)
             };
 
             foreach (var product in products)

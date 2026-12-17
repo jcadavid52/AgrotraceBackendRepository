@@ -3,7 +3,7 @@ using AgroTrace.Domain.Exceptions;
 
 namespace AgroTrace.Domain.Aggregates.Gangs.Entities
 {
-    public class Supervisor : AuditableEntity<Guid>
+    public sealed class Supervisor : Entity<Guid>
     {
         private Supervisor() { }
 
@@ -14,32 +14,13 @@ namespace AgroTrace.Domain.Aggregates.Gangs.Entities
                 throw new BusinessRuleException("SUPERVISOR_NAME_REQUIRED", "El nombre del supervisor es requerido.");
             }
 
-            Name = name;
+            Name = name.Trim();
             Active = true;
         }
 
-        public static Supervisor Create(string name)
-        {
-            return new Supervisor(name);
-        }
-
-        internal void AssignGang(Gang gang)
-        {
-            if (!Active)
-            {
-                throw new BusinessRuleException("SUPERVISOR_INACTIVE", "No puede asignar una cuadrilla a un supervisor inactivo");
-            }
-
-            if (Gang is not null && Gang.Id != gang.Id)
-            {
-                throw new BusinessRuleException("SUPERVISOR_ALREADY_ASSIGNED", "El supervisor ya está asignado a otra cuadrilla");
-            }
-
-            Gang = gang;
-        }
+        public static Supervisor Create(string name) => new(name);
 
         public string Name { get; private set; } = string.Empty;
         public bool Active { get; private set; }
-        public Gang? Gang { get; private set; }
     }
 }

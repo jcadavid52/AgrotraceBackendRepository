@@ -15,11 +15,9 @@ public sealed class PlotTests
     [Fact]
     public void Create_RaisesCreatedEventWithPlotData()
     {
-        var id = Guid.NewGuid();
+        var plot = Plot.Create(2.5m, "PARCELA-001", FarmId, CropVarietyId, _clock, "corr-1");
 
-        var plot = Plot.Create(id, 2.5m, "PARCELA-001", FarmId, CropVarietyId, _clock, "corr-1");
-
-        plot.Id.ShouldBe(id);
+        plot.Id.ShouldBe(plot.Id);
         plot.Hectares.ShouldBe(2.5m);
         plot.Code.ShouldBe("PARCELA-001");
         plot.OperativeStatus.ShouldBe(OperativeStatus.Active);
@@ -28,7 +26,7 @@ public sealed class PlotTests
         plot.DomainEvents.ShouldHaveSingleItem();
 
         var created = plot.DomainEvents.Single().ShouldBeOfType<PlotCreatedEvent>();
-        created.AggregateId.ShouldBe(id);
+        created.AggregateId.ShouldBe(plot.Id);
         created.Code.ShouldBe("PARCELA-001");
         created.OperativeStatus.ShouldBe(OperativeStatus.Active);
         created.Hectares.ShouldBe(2.5m);
@@ -40,7 +38,7 @@ public sealed class PlotTests
     [Fact]
     public void Create_UsesClockForEventTimestamp()
     {
-        var plot = Plot.Create(Guid.NewGuid(), 2.5m, "PARCELA-001", FarmId, CropVarietyId, _clock, null);
+        var plot = Plot.Create(2.5m, "PARCELA-001", FarmId, CropVarietyId, _clock, null);
 
         plot.DomainEvents.Single().OccurredAt.ShouldBe(_clock.UtcNow);
     }
@@ -52,7 +50,7 @@ public sealed class PlotTests
     public void Create_WithNonPositiveHectares_ThrowsBusinessRuleException(decimal hectares)
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            Plot.Create(Guid.NewGuid(), hectares, "PARCELA-001", FarmId, CropVarietyId, _clock, null));
+            Plot.Create(hectares, "PARCELA-001", FarmId, CropVarietyId, _clock, null));
 
         exception.Code.ShouldBe("HECTARES_PLOT_REQUIRED");
     }
@@ -63,7 +61,7 @@ public sealed class PlotTests
     public void Create_WithBlankCode_ThrowsBusinessRuleException(string code)
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            Plot.Create(Guid.NewGuid(), 2.5m, code, FarmId, CropVarietyId, _clock, null));
+            Plot.Create(2.5m, code, FarmId, CropVarietyId, _clock, null));
 
         exception.Code.ShouldBe("CODE_PLOT_REQUIRED");
     }
@@ -72,7 +70,7 @@ public sealed class PlotTests
     public void Create_WithEmptyFarmId_ThrowsBusinessRuleException()
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            Plot.Create(Guid.NewGuid(), 2.5m, "PARCELA-001", Guid.Empty, CropVarietyId, _clock, null));
+            Plot.Create(2.5m, "PARCELA-001", Guid.Empty, CropVarietyId, _clock, null));
 
         exception.Code.ShouldBe("FARM_ID_PLOT_REQUIRED");
     }
@@ -81,7 +79,7 @@ public sealed class PlotTests
     public void Create_WithEmptyCropVarietyId_ThrowsBusinessRuleException()
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            Plot.Create(Guid.NewGuid(), 2.5m, "PARCELA-001", FarmId, Guid.Empty, _clock, null));
+            Plot.Create(2.5m, "PARCELA-001", FarmId, Guid.Empty, _clock, null));
 
         exception.Code.ShouldBe("CROP_VARIETY_ID_PLOT_REQUIRED");
     }

@@ -1,6 +1,5 @@
 using AgroTrace.Domain.Aggregates.Farms;
 using AgroTrace.Domain.Aggregates.Gangs;
-using AgroTrace.Domain.Aggregates.Gangs.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -28,18 +27,27 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
             builder.Property(g => g.FarmId)
                 .IsRequired();
 
-            builder.Property(g => g.SupervisorId)
-                .IsRequired();
+            // Supervisor: entidad del agregado, no tiene DbSet ni repositorio propio.
+            builder.OwnsOne(g => g.Supervisor, supervisor =>
+            {
+                supervisor.ToTable("GangSupervisors", "GestionCosecha");
+                supervisor.HasKey(s => s.Id);
+                supervisor.Property(s => s.Name).IsRequired().HasMaxLength(150);
+                supervisor.Property(s => s.Active).IsRequired();
+            });
 
-            builder
-                .HasOne(g => g.Supervisor)
-                .WithOne(s => s.Gang)
-                .HasForeignKey<Gang>(g => g.SupervisorId)
-                .OnDelete(DeleteBehavior.Restrict);
+            // Operarios: entidades del agregado, cargadas con la cuadrilla.
+            builder.OwnsMany(g => g.Operators, operators =>
+            {
+                operators.ToTable("GangOperators", "GestionCosecha");
+                operators.HasKey(o => o.Id);
+                operators.Property(o => o.Name).IsRequired().HasMaxLength(150);
+                operators.Property(o => o.Active).IsRequired();
+                operators.WithOwner().HasForeignKey("GangId");
+            });
 
-            builder
-                .HasOne(g => g.Farm)
-                .WithMany(farm => farm.Gangs)
+            builder.HasOne<Farm>()
+                .WithMany()
                 .HasForeignKey(g => g.FarmId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

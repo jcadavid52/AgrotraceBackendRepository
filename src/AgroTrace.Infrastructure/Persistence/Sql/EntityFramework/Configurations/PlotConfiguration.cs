@@ -1,3 +1,5 @@
+using AgroTrace.Domain.Aggregates.CropsVarieties;
+using AgroTrace.Domain.Aggregates.Farms;
 using AgroTrace.Domain.Aggregates.Plots;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -15,20 +17,20 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
             builder.Property(plot => plot.Code).IsRequired().HasMaxLength(50);
             builder.HasIndex(plot => plot.Code).IsUnique();
             builder.Property(plot => plot.Hectares).IsRequired().HasPrecision(18, 4);
-            builder.Property(plot => plot.OperativeStatus).IsRequired();
+            builder.Property(plot => plot.OperativeStatus).IsRequired().HasConversion<string>().HasMaxLength(50);
             builder.Property(plot => plot.FarmId).IsRequired();
             builder.Property(plot => plot.CropVarietyId).IsRequired();
 
             //relaciones
-            builder.HasOne(plot => plot.Farm)
-                .WithMany(farm => farm.Plots)
+            builder.HasOne<Farm>()
+                .WithMany()
                 .HasForeignKey(plot => plot.FarmId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasOne(plot => plot.CropVariety)
-                .WithMany(cropVariety => cropVariety.Plots)
+            builder.HasOne<CropVariety>()
+                .WithMany()
                 .HasForeignKey(plot => plot.CropVarietyId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

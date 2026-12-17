@@ -4,7 +4,6 @@ using AgroTrace.Domain.Aggregates.CropsVarieties;
 using AgroTrace.Domain.Aggregates.Farms;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Aggregates.Gangs;
-using AgroTrace.Domain.Aggregates.Gangs.Entities;
 using AgroTrace.Domain.Aggregates.HarvestsOrders;
 using AgroTrace.Domain.Aggregates.Plots;
 using AgroTrace.Domain.Exceptions;
@@ -27,12 +26,10 @@ public sealed class AgroTraceDbContext : DbContext, IUnitOfWork
     public DbSet<FertilizerProduct> FertilizerProducts => Set<FertilizerProduct>();
     public DbSet<ApplicationFertilizer> ApplicationsFertilizers => Set<ApplicationFertilizer>();
     public DbSet<HarvestOrder> HarvestOrders => Set<HarvestOrder>();
-    public DbSet<Supervisor> Supervisors => Set<Supervisor>();
-    public DbSet<Operator> Operators => Set<Operator>();
 
     public DbSet<Gang> Gangs => Set<Gang>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
-    
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AgroTraceDbContext).Assembly);

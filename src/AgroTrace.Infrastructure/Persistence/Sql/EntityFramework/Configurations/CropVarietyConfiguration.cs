@@ -13,12 +13,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
             builder.Property(cv => cv.Name).IsRequired();
             builder.Property(cv => cv.Name).HasMaxLength(80);
             builder.HasIndex(cv => new { cv.Name }).IsUnique();
-
-            //relaciones
-            builder.HasMany(cv => cv.Plots)
-                .WithOne(plot => plot.CropVariety)
-                .HasForeignKey(plot => plot.CropVarietyId)
-                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

@@ -62,8 +62,6 @@ public static class DependencyInjection
         services.AddScoped<IDataSeeder, FarmDataSeeder>();
         services.AddScoped<IDataSeeder, CropVarietyDataSeeder>();
         services.AddScoped<IDataSeeder, FertilizerProductDataSeeder>();
-        services.AddScoped<IDataSeeder, OperatorDataSeeder>();
-        services.AddScoped<IDataSeeder, SupervisorDataSeeder>();
         services.AddScoped<IDataSeeder, GangDataSeeder>();
         services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
 
@@ -74,7 +72,10 @@ public static class DependencyInjection
         // Correo: adaptador de registro. SendGrid/SMTP se registrarían aquí.
         services.AddSingleton<IEmailSender, LoggingEmailSender>();
 
-        // Reloj del sistema.
+        // Reloj y zona horaria de negocio.
+        var businessTimeOptions = configuration.GetSection(BusinessTimeOptions.SectionName).Get<BusinessTimeOptions>() ?? new BusinessTimeOptions();
+        services.AddSingleton(businessTimeOptions);
+        services.AddSingleton<IBusinessTimeZone, BusinessTimeZone>();
         services.AddSingleton<IClock, SystemClock>();
 
         return services;

@@ -4,6 +4,7 @@ using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Repositories;
 using AgroTrace.Tests.Builders;
+using AgroTrace.Tests.Support;
 using NSubstitute;
 using Shouldly;
 
@@ -17,25 +18,29 @@ public sealed class CreateApplicationFertilizerHandlerTests
     private readonly IApplicationFertilizerRepository _applicationRepository = Substitute.For<IApplicationFertilizerRepository>();
     private readonly IFertilizerProductRepository _productRepository = Substitute.For<IFertilizerProductRepository>();
     private readonly IPlotRepository _plotRepository = Substitute.For<IPlotRepository>();
+    private readonly FixedBusinessTimeZone _businessTimeZone = new("America/Bogota");
 
     private CreateApplicationFertilizerHandler CreateHandler() =>
-        new(_applicationRepository, _productRepository, _plotRepository);
+        new(_applicationRepository, _productRepository, _plotRepository, _businessTimeZone);
 
     [Fact]
     public async Task Handle_ValidCommand_AddsApplicationAndReturnsResult()
     {
-        var product = FertilizerProduct.Create(ProductId, "Nutribalance Foliar", TypeFertilizer.Foliar);
+        var product = FertilizerProduct.Create("Nutribalance Foliar", TypeFertilizer.Foliar);
         _productRepository.GetByIdAsync(ProductId, Arg.Any<CancellationToken>()).Returns(product);
         _plotRepository.ExistsByIdAsync(PlotId, Arg.Any<CancellationToken>()).Returns(true);
 
-        var command = new CreateApplicationFertilizerCommandBuilder().Build();
+        var command = new CreateApplicationFertilizerCommandBuilder()
+            .WithFertilizerProductId(ProductId)
+            .WithPlotId(PlotId)
+            .Build();
         var result = await CreateHandler().Handle(command, CancellationToken.None);
 
         result.Id.ShouldNotBe(Guid.Empty);
         result.Dose.ShouldBe(command.Dose);
         result.DaysGracePeriod.ShouldBe(5);
-        result.DateTimeStartApplyAt.ShouldBe(ToLocal(command.DateApplyAt, command.TimeApplyAt));
-        result.DateTimeFinishGracePeriod.ShouldBe(ToLocal(command.DateApplyAt, command.TimeApplyAt).AddDays(5));
+        result.DateTimeStartApplyAt.ShouldBe(_businessTimeZone.ToDateTimeOffset(command.DateApplyAt, command.TimeApplyAt));
+        result.DateTimeFinishGracePeriod.ShouldBe(_businessTimeZone.ToDateTimeOffset(command.DateApplyAt.AddDays(5), command.TimeApplyAt));
 
         await _applicationRepository.Received(1).AddAsync(
             Arg.Is<ApplicationFertilizer>(application =>
@@ -50,7 +55,7 @@ public sealed class CreateApplicationFertilizerHandlerTests
     [Fact]
     public async Task Handle_UnknownProduct_ThrowsNotFoundAndDoesNotAdd()
     {
-        _productRepository.GetByIdAsync(ProductId, Arg.Any<CancellationToken>()).Returns((FertilizerProduct?)null);
+        _productRepository.GetByIdAsync(Guid.NewGuid(), Arg.Any<CancellationToken>()).Returns((FertilizerProduct?)null);
 
         var exception = await Should.ThrowAsync<NotFoundException>(() =>
             CreateHandler().Handle(new CreateApplicationFertilizerCommandBuilder().Build(), CancellationToken.None));
@@ -63,7 +68,7 @@ public sealed class CreateApplicationFertilizerHandlerTests
     [Fact]
     public async Task Handle_UnknownPlot_ThrowsNotFoundAndDoesNotAdd()
     {
-        var product = FertilizerProduct.Create(ProductId, "Nutribalance Foliar", TypeFertilizer.Foliar);
+        var product = FertilizerProduct.Create("Nutribalance Foliar", TypeFertilizer.Foliar);
         _productRepository.GetByIdAsync(ProductId, Arg.Any<CancellationToken>()).Returns(product);
         _plotRepository.ExistsByIdAsync(PlotId, Arg.Any<CancellationToken>()).Returns(false);
 
@@ -72,11 +77,5 @@ public sealed class CreateApplicationFertilizerHandlerTests
 
         exception.Code.ShouldBe("PLOT_NOT_FOUND");
         await _applicationRepository.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
-    }
-
-    private static DateTimeOffset ToLocal(DateOnly date, TimeOnly time)
-    {
-        var dateTime = date.ToDateTime(time);
-        return new DateTimeOffset(dateTime, TimeZoneInfo.Local.GetUtcOffset(dateTime));
     }
 }

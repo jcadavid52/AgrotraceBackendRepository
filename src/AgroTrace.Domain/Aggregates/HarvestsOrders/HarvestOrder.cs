@@ -1,6 +1,4 @@
-using AgroTrace.Domain.Aggregates.Gangs;
 using AgroTrace.Domain.Aggregates.HarvestsOrders.Events;
-using AgroTrace.Domain.Aggregates.Plots;
 using AgroTrace.Domain.Common;
 
 namespace AgroTrace.Domain.Aggregates.HarvestsOrders
@@ -36,9 +34,10 @@ namespace AgroTrace.Domain.Aggregates.HarvestsOrders
             Guid gangId,
             CutType cutType,
             IClock clock,
+            IBusinessTimeZone businessTimeZone,
             string? correlationId)
         {
-            var dateTimeStart = ToLocalDateTimeOffset(dateStart, timeStart);
+            var dateTimeStart = businessTimeZone.ToDateTimeOffset(dateStart, timeStart);
             var harvestOrder = new HarvestOrder(
                 dateTimeStart,
                 estimatedGoalKilograms,
@@ -60,22 +59,12 @@ namespace AgroTrace.Domain.Aggregates.HarvestsOrders
             return harvestOrder;
         }
 
-        private static DateTimeOffset ToLocalDateTimeOffset(DateOnly date, TimeOnly time)
-        {
-            var dateTime = date.ToDateTime(time);
-            var offset = TimeZoneInfo.Local.GetUtcOffset(dateTime);
-            return new DateTimeOffset(dateTime, offset);
-        }
-
         public DateTimeOffset DateTimeStart { get; private set; }
         public decimal? CumulativeKilograms { get; private set; }
         public decimal EstimatedGoalKilograms { get; private set; }
         public string? Observations { get; private set; }
         public CutType CutType { get; private set; }
         public Guid PlotId { get; private set; }
-        public Plot Plot { get; private set; } = default!;
         public Guid GangId { get; private set; }
-        public Gang Gang { get; private set; } = default!;
-
     }
 }

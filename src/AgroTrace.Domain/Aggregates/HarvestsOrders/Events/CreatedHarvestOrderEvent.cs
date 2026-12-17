@@ -5,7 +5,7 @@ namespace AgroTrace.Domain.Aggregates.HarvestsOrders.Events
     public class CreatedHarvestOrderEvent : DomainEvent
     {
         public CreatedHarvestOrderEvent()
-        {  
+        {
         }
 
         public CreatedHarvestOrderEvent(

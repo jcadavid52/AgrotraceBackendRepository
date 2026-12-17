@@ -1,4 +1,3 @@
-using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 
@@ -10,9 +9,8 @@ namespace AgroTrace.Domain.Aggregates.FertilizerProducts
         {
         }
         private FertilizerProduct(
-            Guid id,
             string name,
-            TypeFertilizer type) : base(id)
+            TypeFertilizer type) : base(Guid.NewGuid())
         {
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -24,17 +22,13 @@ namespace AgroTrace.Domain.Aggregates.FertilizerProducts
         }
 
         public static FertilizerProduct Create(
-            Guid id,
             string name,
             TypeFertilizer type)
         {
-            return new FertilizerProduct(id, name, type);
+            return new FertilizerProduct(name, type);
         }
 
         public string Name { get; private set; } = string.Empty;
         public TypeFertilizer Type { get; private set; }
-
-        private readonly List<ApplicationFertilizer> _applicationsFertilizers = new();
-        public IReadOnlyCollection<ApplicationFertilizer> ApplicationsFertilizers => _applicationsFertilizers.AsReadOnly();
     }
 }

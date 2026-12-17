@@ -1,4 +1,3 @@
-using AgroTrace.Domain.Aggregates.Plots;
 using AgroTrace.Domain.Common;
 
 namespace AgroTrace.Domain.Aggregates.CropsVarieties
@@ -10,8 +9,7 @@ namespace AgroTrace.Domain.Aggregates.CropsVarieties
         }
 
         private CropVariety(
-            Guid id,
-            string name) : base(id)
+            string name) : base(Guid.NewGuid())
         {
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -22,16 +20,12 @@ namespace AgroTrace.Domain.Aggregates.CropsVarieties
         }
 
         public static CropVariety Create(
-            Guid id,
             string name)
         {
-            var cropVariety = new CropVariety(id, name);
+            var cropVariety = new CropVariety(name);
             return cropVariety;
         }
 
         public string Name { get; private set; } = string.Empty;
-
-        private readonly List<Plot> _plots = new();
-        public IReadOnlyCollection<Plot> Plots => _plots.AsReadOnly();
     }
 }

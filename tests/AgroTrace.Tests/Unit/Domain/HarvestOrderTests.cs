@@ -1,4 +1,4 @@
-using AgroTrace.Domain.Aggregates.HarvestsOrders;
+﻿using AgroTrace.Domain.Aggregates.HarvestsOrders;
 using AgroTrace.Domain.Aggregates.HarvestsOrders.Events;
 using AgroTrace.Tests.Support;
 using Shouldly;
@@ -10,6 +10,7 @@ public sealed class HarvestOrderTests
     private static readonly Guid PlotId = Guid.Parse("3c2b1a09-8f7e-4d6c-b5a4-938271604f5e");
     private static readonly Guid GangId = Guid.Parse("7b1d2e34-9c8a-4f5b-8d6e-2a1b3c4d5e6f");
     private readonly FixedClock _clock = new(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
+    private readonly FixedBusinessTimeZone _businessTimeZone = new("America/Bogota");
 
     [Fact]
     public void Create_RaisesCreatedEventWithHarvestOrderData()
@@ -26,10 +27,11 @@ public sealed class HarvestOrderTests
             GangId,
             CutType.FIRST_EXPORT,
             _clock,
+            _businessTimeZone,
             "corr-1");
 
         harvestOrder.Id.ShouldNotBe(Guid.Empty);
-        harvestOrder.DateTimeStart.ShouldBe(ToLocal(dateStart, timeStart));
+        harvestOrder.DateTimeStart.ShouldBe(_businessTimeZone.ToDateTimeOffset(dateStart, timeStart));
         harvestOrder.EstimatedGoalKilograms.ShouldBe(1500m);
         harvestOrder.Observations.ShouldBe("Cosecha programada");
         harvestOrder.CutType.ShouldBe(CutType.FIRST_EXPORT);
@@ -61,6 +63,7 @@ public sealed class HarvestOrderTests
             GangId,
             CutType.FIRST_EXPORT,
             _clock,
+            _businessTimeZone,
             null);
 
         harvestOrder.DomainEvents.Single().OccurredAt.ShouldBe(_clock.UtcNow);
@@ -78,14 +81,9 @@ public sealed class HarvestOrderTests
             GangId,
             CutType.NATIONAL,
             _clock,
+            _businessTimeZone,
             null);
 
         harvestOrder.DomainEvents.Single().CorrelationId.ShouldBeNull();
-    }
-
-    private static DateTimeOffset ToLocal(DateOnly date, TimeOnly time)
-    {
-        var dateTime = date.ToDateTime(time);
-        return new DateTimeOffset(dateTime, TimeZoneInfo.Local.GetUtcOffset(dateTime));
     }
 }

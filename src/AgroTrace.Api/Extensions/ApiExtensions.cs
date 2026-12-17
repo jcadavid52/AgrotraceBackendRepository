@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using AgroTrace.Api.HealthChecks;
 using AgroTrace.Api.Middleware;
 using AgroTrace.Api.Services;
@@ -17,7 +18,11 @@ public static class ApiExtensions
     {
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
-        services.AddControllers();
+        services.AddControllers()
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            });
         services.AddOpenApi();
 
         services.AddHttpContextAccessor();

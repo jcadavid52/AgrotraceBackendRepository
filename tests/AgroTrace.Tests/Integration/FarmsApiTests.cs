@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AgroTrace.Api.Contracts.Farms;
@@ -25,7 +25,7 @@ public sealed class FarmsApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync("/api/v1/farms", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var created = await response.Content.ReadFromJsonAsync<CreateFarmResult>();
+        var created = await response.Content.ReadFromJsonAsync<CreateFarmResult>(TestJson.Options);
         created.ShouldNotBeNull();
         created.Id.ShouldNotBe(Guid.Empty);
         created.Name.ShouldBe(request.Name);
@@ -57,7 +57,7 @@ public sealed class FarmsApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync("/api/v1/farms", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestJson.Options);
         problem.GetProperty("code").GetString().ShouldBe("FARM_NAME_CODE_DUPLICATED");
     }
 
@@ -89,3 +89,4 @@ public sealed class FarmsApiTests : IClassFixture<ApiTestFactory>
 
     private static string UniqueCode() => $"GR-{Guid.NewGuid():N}";
 }
+

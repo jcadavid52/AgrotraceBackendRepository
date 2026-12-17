@@ -1,5 +1,4 @@
-using AgroTrace.Domain.Aggregates.FertilizerProducts;
-using AgroTrace.Domain.Aggregates.Plots;
+﻿using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 
@@ -12,14 +11,14 @@ namespace AgroTrace.Domain.Aggregates.ApplicationsFertilizers
         }
 
         private ApplicationFertilizer(
-            Guid id,
             decimal dose,
             DateOnly dateStartApplyAt,
             TimeOnly timeStartApplyAt,
             string? observation,
             Guid plotId,
             Guid fertilizerProductId,
-            TypeFertilizer typeFertilizer) : base(id)
+            TypeFertilizer typeFertilizer,
+            IBusinessTimeZone businessTimeZone) : base(Guid.NewGuid())
         {
             if (dose <= 0)
                 throw new BusinessRuleException("APPLICATION_FERTILIZER_DOSE_INVALID", "La dosis debe ser mayor a cero.");
@@ -41,29 +40,33 @@ namespace AgroTrace.Domain.Aggregates.ApplicationsFertilizers
             PlotId = plotId;
             FertilizerProductId = fertilizerProductId;
             DaysGracePeriod = CalculateDaysGracePeriod(typeFertilizer);
-            DateTimeStartApplyAt = ToLocalDateTimeOffset(dateStartApplyAt, timeStartApplyAt);
-            DateTimeFinishGracePeriod = CalculateFinishDateGracePeriod(dateStartApplyAt, timeStartApplyAt, DaysGracePeriod);
+            DateTimeStartApplyAt = businessTimeZone.ToDateTimeOffset(dateStartApplyAt, timeStartApplyAt);
+
+            var finishLocal = dateStartApplyAt.ToDateTime(timeStartApplyAt).AddDays(DaysGracePeriod);
+            DateTimeFinishGracePeriod = businessTimeZone.ToDateTimeOffset(
+                DateOnly.FromDateTime(finishLocal),
+                TimeOnly.FromDateTime(finishLocal));
         }
 
         public static ApplicationFertilizer Create(
-            Guid id,
             decimal dose,
             DateOnly dateStartApplyAt,
             TimeOnly timeStartApplyAt,
             string? observation,
             Guid plotId,
             Guid fertilizerProductId,
-            TypeFertilizer typeFertilizer)
+            TypeFertilizer typeFertilizer,
+            IBusinessTimeZone businessTimeZone)
         {
             return new ApplicationFertilizer(
-                id,
                 dose,
                 dateStartApplyAt,
                 timeStartApplyAt,
                 observation,
                 plotId,
                 fertilizerProductId,
-                typeFertilizer);
+                typeFertilizer,
+                businessTimeZone);
         }
 
         private static int CalculateDaysGracePeriod(TypeFertilizer typeFertilizer)
@@ -79,33 +82,12 @@ namespace AgroTrace.Domain.Aggregates.ApplicationsFertilizers
             };
         }
 
-        private static DateTimeOffset ToLocalDateTimeOffset(DateOnly date, TimeOnly time)
-        {
-            var dateTime = date.ToDateTime(time);
-            var offset = TimeZoneInfo.Local.GetUtcOffset(dateTime);
-            return new DateTimeOffset(dateTime, offset);
-        }
-
-        private static DateTimeOffset CalculateFinishDateGracePeriod(
-            DateOnly dateStartApplyAt,
-            TimeOnly timeStartApplyAt,
-            int daysGracePeriod)
-        {
-            var startDateTime = dateStartApplyAt.ToDateTime(timeStartApplyAt);
-            var finishDateTime = startDateTime.AddDays(daysGracePeriod);
-            var offset = TimeZoneInfo.Local.GetUtcOffset(finishDateTime);
-
-            return new DateTimeOffset(finishDateTime, offset);
-        }
-
         public decimal Dose { get; private set; }
         public DateTimeOffset DateTimeStartApplyAt { get; private set; }
         public DateTimeOffset DateTimeFinishGracePeriod { get; private set; }
         public int DaysGracePeriod { get; private set; }
         public string? Observation { get; private set; }
         public Guid PlotId { get; private set; }
-        public Plot Plot { get; private set; } = default!;
         public Guid FertilizerProductId { get; private set; }
-        public FertilizerProduct FertilizerProduct { get; private set; } = default!;
     }
 }

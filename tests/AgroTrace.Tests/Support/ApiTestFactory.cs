@@ -1,4 +1,4 @@
-﻿using AgroTrace.Domain.Aggregates.CropsVarieties;
+using AgroTrace.Domain.Aggregates.CropsVarieties;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Aggregates.Gangs;
 using AgroTrace.Domain.Aggregates.Gangs.Entities;
@@ -50,7 +50,7 @@ public sealed class ApiTestFactory : WebApplicationFactory<Program>
     {
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AgroTraceDbContext>();
-        var cropVariety = CropVariety.Create(Guid.NewGuid(), $"Variedad {Guid.NewGuid():N}");
+        var cropVariety = CropVariety.Create($"Variedad {Guid.NewGuid():N}");
 
         context.CropVarieties.Add(cropVariety);
         await context.SaveChangesAsync();
@@ -65,7 +65,7 @@ public sealed class ApiTestFactory : WebApplicationFactory<Program>
     {
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AgroTraceDbContext>();
-        var product = FertilizerProduct.Create(Guid.NewGuid(), $"Fertilizante {Guid.NewGuid():N}", type);
+        var product = FertilizerProduct.Create($"Fertilizante {Guid.NewGuid():N}", type);
 
         context.FertilizerProducts.Add(product);
         await context.SaveChangesAsync();

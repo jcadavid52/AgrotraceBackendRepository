@@ -25,11 +25,9 @@ public sealed class CreateFarmHandler : IRequestHandler<CreateFarmCommand, Creat
 
     public async Task<CreateFarmResult> Handle(CreateFarmCommand request, CancellationToken cancellationToken)
     {
-        var name = request.Name.Trim();
-        var code = request.Code.Trim();
         var locationDto = request.Location;
 
-        if (await _repository.ExistsWithNameAndCodeAsync(name, code, cancellationToken))
+        if (await _repository.ExistsWithNameAndCodeAsync(request.Name.Trim(), request.Code.Trim(), cancellationToken))
         {
             throw new ConflictException("FARM_NAME_CODE_DUPLICATED", "Ya existe una granja con ese nombre y código.");
         }
@@ -40,7 +38,7 @@ public sealed class CreateFarmHandler : IRequestHandler<CreateFarmCommand, Creat
             locationDto.Description.Trim(),
             locationDto.Altitude);
 
-        var farm = Farm.Create(Guid.NewGuid(), name, location, code, _clock, _correlationIdAccessor.CorrelationId);
+        var farm = Farm.Create(request.Name.Trim(), location, request.Code.Trim(), _clock, _correlationIdAccessor.CorrelationId);
 
         await _repository.AddAsync(farm, cancellationToken);
 
