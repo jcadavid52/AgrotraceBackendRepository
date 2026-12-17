@@ -72,7 +72,10 @@ public static class DependencyInjection
         // Correo: adaptador de registro. SendGrid/SMTP se registrarían aquí.
         services.AddSingleton<IEmailSender, LoggingEmailSender>();
 
-        // Reloj del sistema.
+        // Reloj y zona horaria de negocio.
+        var businessTimeOptions = configuration.GetSection(BusinessTimeOptions.SectionName).Get<BusinessTimeOptions>() ?? new BusinessTimeOptions();
+        services.AddSingleton(businessTimeOptions);
+        services.AddSingleton<IBusinessTimeZone, BusinessTimeZone>();
         services.AddSingleton<IClock, SystemClock>();
 
         return services;

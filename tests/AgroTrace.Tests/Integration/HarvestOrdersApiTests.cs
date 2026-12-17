@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AgroTrace.Api.Contracts.ApplicationsFertilizers;
@@ -41,7 +41,7 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/plots/{plotId}/harvest-orders", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var created = await response.Content.ReadFromJsonAsync<CreateHarvestOrderResult>();
+        var created = await response.Content.ReadFromJsonAsync<CreateHarvestOrderResult>(TestJson.Options);
         created.ShouldNotBeNull();
         created.Id.ShouldNotBe(Guid.Empty);
         created.DateTimeStart.ShouldBe(ToLocal(request.DateStart, request.TimeStart));
@@ -66,7 +66,7 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/plots/{Guid.NewGuid()}/harvest-orders", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestJson.Options);
         problem.GetProperty("code").GetString().ShouldBe("PLOT_NOT_FOUND");
     }
 
@@ -80,7 +80,7 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/plots/{plotId}/harvest-orders", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestJson.Options);
         problem.GetProperty("code").GetString().ShouldBe("GANG_NOT_FOUND");
     }
 
@@ -97,7 +97,7 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/plots/{plotId}/harvest-orders", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestJson.Options);
         problem.GetProperty("code").GetString().ShouldBe("RESTRICTIVE_INPUT_FOUND");
 
         var detail = problem.GetProperty("restrictiveInputDetail");
@@ -162,7 +162,7 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync("/api/v1/farms", request);
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        var farm = await response.Content.ReadFromJsonAsync<CreateFarmResult>();
+        var farm = await response.Content.ReadFromJsonAsync<CreateFarmResult>(TestJson.Options);
         farm.ShouldNotBeNull();
         return farm.Id;
     }
@@ -175,7 +175,7 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/farms/{farmId}/plots", request);
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        var plot = await response.Content.ReadFromJsonAsync<CreatePlotResult>();
+        var plot = await response.Content.ReadFromJsonAsync<CreatePlotResult>(TestJson.Options);
         plot.ShouldNotBeNull();
         return plot.Id;
     }
@@ -187,14 +187,14 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
             3.5m,
             new DateOnly(2026, 12, 10),
             new TimeOnly(10, 0, 0),
-            "Aplicación inicial");
+            "AplicaciÃ³n inicial");
 
         var response = await _client.PostAsJsonAsync(
             $"/api/v1/plots/{plotId}/applications-fertilizers",
             request);
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        var created = await response.Content.ReadFromJsonAsync<CreateApplicationFertilizerResult>();
+        var created = await response.Content.ReadFromJsonAsync<CreateApplicationFertilizerResult>(TestJson.Options);
         created.ShouldNotBeNull();
         return created.Id;
     }
@@ -218,3 +218,4 @@ public sealed class HarvestOrdersApiTests : IClassFixture<ApiTestFactory>
         return new DateTimeOffset(dateTime, TimeZoneInfo.Local.GetUtcOffset(dateTime));
     }
 }
+

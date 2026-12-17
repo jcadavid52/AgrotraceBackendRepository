@@ -1,9 +1,10 @@
-using AgroTrace.Application.Exceptions;
+﻿using AgroTrace.Application.Exceptions;
 using AgroTrace.Application.Features.ApplicationsFertilizers.CreateApplicationFertilizer;
 using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Repositories;
 using AgroTrace.Tests.Builders;
+using AgroTrace.Tests.Support;
 using NSubstitute;
 using Shouldly;
 
@@ -17,9 +18,10 @@ public sealed class CreateApplicationFertilizerHandlerTests
     private readonly IApplicationFertilizerRepository _applicationRepository = Substitute.For<IApplicationFertilizerRepository>();
     private readonly IFertilizerProductRepository _productRepository = Substitute.For<IFertilizerProductRepository>();
     private readonly IPlotRepository _plotRepository = Substitute.For<IPlotRepository>();
+    private readonly FixedBusinessTimeZone _businessTimeZone = new("America/Bogota");
 
     private CreateApplicationFertilizerHandler CreateHandler() =>
-        new(_applicationRepository, _productRepository, _plotRepository);
+        new(_applicationRepository, _productRepository, _plotRepository, _businessTimeZone);
 
     [Fact]
     public async Task Handle_ValidCommand_AddsApplicationAndReturnsResult()
@@ -37,8 +39,8 @@ public sealed class CreateApplicationFertilizerHandlerTests
         result.Id.ShouldNotBe(Guid.Empty);
         result.Dose.ShouldBe(command.Dose);
         result.DaysGracePeriod.ShouldBe(5);
-        result.DateTimeStartApplyAt.ShouldBe(ToLocal(command.DateApplyAt, command.TimeApplyAt));
-        result.DateTimeFinishGracePeriod.ShouldBe(ToLocal(command.DateApplyAt, command.TimeApplyAt).AddDays(5));
+        result.DateTimeStartApplyAt.ShouldBe(_businessTimeZone.ToDateTimeOffset(command.DateApplyAt, command.TimeApplyAt));
+        result.DateTimeFinishGracePeriod.ShouldBe(_businessTimeZone.ToDateTimeOffset(command.DateApplyAt.AddDays(5), command.TimeApplyAt));
 
         await _applicationRepository.Received(1).AddAsync(
             Arg.Is<ApplicationFertilizer>(application =>
@@ -75,11 +77,5 @@ public sealed class CreateApplicationFertilizerHandlerTests
 
         exception.Code.ShouldBe("PLOT_NOT_FOUND");
         await _applicationRepository.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
-    }
-
-    private static DateTimeOffset ToLocal(DateOnly date, TimeOnly time)
-    {
-        var dateTime = date.ToDateTime(time);
-        return new DateTimeOffset(dateTime, TimeZoneInfo.Local.GetUtcOffset(dateTime));
     }
 }

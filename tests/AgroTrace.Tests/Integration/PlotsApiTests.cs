@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AgroTrace.Api.Contracts.Farms;
@@ -32,7 +32,7 @@ public sealed class PlotsApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/farms/{farmId}/plots", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var created = await response.Content.ReadFromJsonAsync<CreatePlotResult>();
+        var created = await response.Content.ReadFromJsonAsync<CreatePlotResult>(TestJson.Options);
         created.ShouldNotBeNull();
         created.Id.ShouldNotBe(Guid.Empty);
         created.Code.ShouldBe(request.Code);
@@ -55,7 +55,7 @@ public sealed class PlotsApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/farms/{farmId}/plots", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestJson.Options);
         problem.GetProperty("code").GetString().ShouldBe("PLOT_CODE_DUPLICATED");
     }
 
@@ -68,7 +68,7 @@ public sealed class PlotsApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/farms/{Guid.NewGuid()}/plots", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestJson.Options);
         problem.GetProperty("code").GetString().ShouldBe("FARM_NOT_FOUND");
     }
 
@@ -81,7 +81,7 @@ public sealed class PlotsApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync($"/api/v1/farms/{farmId}/plots", request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestJson.Options);
         problem.GetProperty("code").GetString().ShouldBe("CROP_VARIETY_NOT_FOUND");
     }
 
@@ -121,7 +121,7 @@ public sealed class PlotsApiTests : IClassFixture<ApiTestFactory>
         var response = await _client.PostAsJsonAsync("/api/v1/farms", request);
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
-        var farm = await response.Content.ReadFromJsonAsync<CreateFarmResult>();
+        var farm = await response.Content.ReadFromJsonAsync<CreateFarmResult>(TestJson.Options);
         farm.ShouldNotBeNull();
 
         return farm.Id;
@@ -129,3 +129,4 @@ public sealed class PlotsApiTests : IClassFixture<ApiTestFactory>
 
     private static string UniqueCode() => $"PARCELA-{Guid.NewGuid():N}";
 }
+

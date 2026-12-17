@@ -1,6 +1,7 @@
-using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
+﻿using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Exceptions;
+using AgroTrace.Tests.Support;
 using Shouldly;
 
 namespace AgroTrace.Tests.Unit.Domain;
@@ -11,6 +12,7 @@ public sealed class ApplicationFertilizerTests
     private static readonly Guid ProductId = Guid.Parse("4f8a2d10-1b3c-4d5e-9f60-1a2b3c4d5e6f");
     private static readonly DateOnly DateApplyAt = new(2026, 12, 10);
     private static readonly TimeOnly TimeApplyAt = new(15, 44, 40);
+    private readonly FixedBusinessTimeZone _businessTimeZone = new("America/Bogota");
 
     [Theory]
     [InlineData(TypeFertilizer.Foliar, 5)]
@@ -27,16 +29,17 @@ public sealed class ApplicationFertilizerTests
             "  Observación  ",
             PlotId,
             ProductId,
-            type);
+            type,
+            _businessTimeZone);
 
-        var expectedStart = ToLocal(DateApplyAt, TimeApplyAt);
+        var expectedStart = _businessTimeZone.ToDateTimeOffset(DateApplyAt, TimeApplyAt);
         application.Dose.ShouldBe(3.5m);
         application.PlotId.ShouldBe(PlotId);
         application.FertilizerProductId.ShouldBe(ProductId);
         application.Observation.ShouldBe("Observación");
         application.DaysGracePeriod.ShouldBe(expectedDays);
         application.DateTimeStartApplyAt.ShouldBe(expectedStart);
-        application.DateTimeFinishGracePeriod.ShouldBe(ToLocal(DateApplyAt, TimeApplyAt).AddDays(expectedDays));
+        application.DateTimeFinishGracePeriod.ShouldBe(_businessTimeZone.ToDateTimeOffset(DateApplyAt.AddDays(expectedDays), TimeApplyAt));
     }
 
     [Fact]
@@ -49,7 +52,8 @@ public sealed class ApplicationFertilizerTests
             null,
             PlotId,
             ProductId,
-            TypeFertilizer.Foliar);
+            TypeFertilizer.Foliar,
+            _businessTimeZone);
 
         application.Observation.ShouldBeNull();
     }
@@ -60,7 +64,7 @@ public sealed class ApplicationFertilizerTests
     public void Create_WithNonPositiveDose_ThrowsBusinessRuleException(decimal dose)
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            ApplicationFertilizer.Create(dose, DateApplyAt, TimeApplyAt, null, PlotId, ProductId, TypeFertilizer.Foliar));
+            ApplicationFertilizer.Create(dose, DateApplyAt, TimeApplyAt, null, PlotId, ProductId, TypeFertilizer.Foliar, _businessTimeZone));
 
         exception.Code.ShouldBe("APPLICATION_FERTILIZER_DOSE_INVALID");
     }
@@ -69,7 +73,7 @@ public sealed class ApplicationFertilizerTests
     public void Create_WithDefaultDate_ThrowsBusinessRuleException()
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            ApplicationFertilizer.Create(1m, default, TimeApplyAt, null, PlotId, ProductId, TypeFertilizer.Foliar));
+            ApplicationFertilizer.Create(1m, default, TimeApplyAt, null, PlotId, ProductId, TypeFertilizer.Foliar, _businessTimeZone));
 
         exception.Code.ShouldBe("APPLICATION_FERTILIZER_DATE_REQUIRED");
     }
@@ -80,7 +84,7 @@ public sealed class ApplicationFertilizerTests
     public void Create_WithBlankObservation_ThrowsBusinessRuleException(string observation)
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            ApplicationFertilizer.Create(1m, DateApplyAt, TimeApplyAt, observation, PlotId, ProductId, TypeFertilizer.Foliar));
+            ApplicationFertilizer.Create(1m, DateApplyAt, TimeApplyAt, observation, PlotId, ProductId, TypeFertilizer.Foliar, _businessTimeZone));
 
         exception.Code.ShouldBe("APPLICATION_FERTILIZER_OBSERVATION_INVALID");
     }
@@ -89,7 +93,7 @@ public sealed class ApplicationFertilizerTests
     public void Create_WithEmptyPlotId_ThrowsBusinessRuleException()
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            ApplicationFertilizer.Create(1m, DateApplyAt, TimeApplyAt, null, Guid.Empty, ProductId, TypeFertilizer.Foliar));
+            ApplicationFertilizer.Create(1m, DateApplyAt, TimeApplyAt, null, Guid.Empty, ProductId, TypeFertilizer.Foliar, _businessTimeZone));
 
         exception.Code.ShouldBe("APPLICATION_FERTILIZER_PLOT_ID_REQUIRED");
     }
@@ -98,7 +102,7 @@ public sealed class ApplicationFertilizerTests
     public void Create_WithEmptyFertilizerProductId_ThrowsBusinessRuleException()
     {
         var exception = Should.Throw<BusinessRuleException>(() =>
-            ApplicationFertilizer.Create(1m, DateApplyAt, TimeApplyAt, null, PlotId, Guid.Empty, TypeFertilizer.Foliar));
+            ApplicationFertilizer.Create(1m, DateApplyAt, TimeApplyAt, null, PlotId, Guid.Empty, TypeFertilizer.Foliar, _businessTimeZone));
 
         exception.Code.ShouldBe("APPLICATION_FERTILIZER_FERTILIZER_PRODUCT_ID_REQUIRED");
     }
@@ -109,14 +113,8 @@ public sealed class ApplicationFertilizerTests
         var invalidType = (TypeFertilizer)999;
 
         var exception = Should.Throw<BusinessRuleException>(() =>
-            ApplicationFertilizer.Create(1m, DateApplyAt, TimeApplyAt, null, PlotId, ProductId, invalidType));
+            ApplicationFertilizer.Create(1m, DateApplyAt, TimeApplyAt, null, PlotId, ProductId, invalidType, _businessTimeZone));
 
         exception.Code.ShouldBe("APPLICATION_FERTILIZER_TYPE_INVALID");
-    }
-
-    private static DateTimeOffset ToLocal(DateOnly date, TimeOnly time)
-    {
-        var dateTime = date.ToDateTime(time);
-        return new DateTimeOffset(dateTime, TimeZoneInfo.Local.GetUtcOffset(dateTime));
     }
 }

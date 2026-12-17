@@ -1,4 +1,4 @@
-using AgroTrace.Application.Exceptions;
+﻿using AgroTrace.Application.Exceptions;
 using AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder;
 using AgroTrace.Application.Ports.Out;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
@@ -18,7 +18,6 @@ public sealed class CreateHarvestOrderHandlerTests
 {
     private static readonly Guid PlotId = Guid.Parse("3c2b1a09-8f7e-4d6c-b5a4-938271604f5e");
     private static readonly Guid GangId = Guid.Parse("7b1d2e34-9c8a-4f5b-8d6e-2a1b3c4d5e6f");
-    private static readonly Guid ProductId = Guid.Parse("4f8a2d10-1b3c-4d5e-9f60-1a2b3c4d5e6f");
 
     private readonly IHarvestOrderRepository _harvestOrderRepository = Substitute.For<IHarvestOrderRepository>();
     private readonly IPlotRepository _plotRepository = Substitute.For<IPlotRepository>();
@@ -26,9 +25,10 @@ public sealed class CreateHarvestOrderHandlerTests
     private readonly IApplicationFertilizerRepository _applicationFertilizerRepository = Substitute.For<IApplicationFertilizerRepository>();
     private readonly ICorrelationIdAccessor _correlation = Substitute.For<ICorrelationIdAccessor>();
     private readonly FixedClock _clock = new(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
+    private readonly FixedBusinessTimeZone _businessTimeZone = new("America/Bogota");
 
     private CreateHarvestOrderHandler CreateHandler() =>
-        new(_harvestOrderRepository, _plotRepository, _gangRepository, _applicationFertilizerRepository, _clock, _correlation);
+        new(_harvestOrderRepository, _plotRepository, _gangRepository, _applicationFertilizerRepository, _clock, _businessTimeZone, _correlation);
 
     private void SetupSuccessfulDependencies()
     {
@@ -53,7 +53,7 @@ public sealed class CreateHarvestOrderHandlerTests
         var result = await CreateHandler().Handle(command, CancellationToken.None);
 
         result.Id.ShouldNotBe(Guid.Empty);
-        result.DateTimeStart.ShouldBe(ToLocal(command.DateStart, command.TimeStart));
+        result.DateTimeStart.ShouldBe(_businessTimeZone.ToDateTimeOffset(command.DateStart, command.TimeStart));
         result.EstimatedGoalKilograms.ShouldBe(command.EstimatedGoalKilograms);
         result.Observations.ShouldBe(command.Observations);
         result.CutType.ShouldBe(command.CutType);
@@ -122,7 +122,7 @@ public sealed class CreateHarvestOrderHandlerTests
         exception.RestrictiveInputDetail.TypeFertilizer.ShouldBe(TypeFertilizer.Foliar);
         exception.RestrictiveInputDetail.DaysGracePeriod.ShouldBe(5);
         exception.RestrictiveInputDetail.DateTimeFinishGracePeriod
-            .ShouldBe(ToLocal(DateOnly.Parse("2026-12-10"), new TimeOnly(10, 0, 0)).AddDays(5));
+            .ShouldBe(_businessTimeZone.ToDateTimeOffset(new DateOnly(2026, 12, 10), new TimeOnly(10, 0, 0)).AddDays(5));
         exception.RestrictiveInputDetail.RemainingDays.ShouldBe(3);
 
         await _applicationFertilizerRepository.Received(1)
@@ -180,15 +180,9 @@ public sealed class CreateHarvestOrderHandlerTests
             Guid.NewGuid(),
             "Fertilizante Foliar",
             TypeFertilizer.Foliar,
-            DateTimeOffset.Now,
+            _businessTimeZone.ToDateTimeOffset(dateApplyAt, new TimeOnly(10, 0, 0)),
             5,
-            ToLocal(DateOnly.Parse("2026-12-10"), new TimeOnly(10, 0, 0)).AddDays(5),
+            _businessTimeZone.ToDateTimeOffset(dateApplyAt.AddDays(5), new TimeOnly(10, 0, 0)),
             3);
-    }
-
-    private static DateTimeOffset ToLocal(DateOnly date, TimeOnly time)
-    {
-        var dateTime = date.ToDateTime(time);
-        return new DateTimeOffset(dateTime, TimeZoneInfo.Local.GetUtcOffset(dateTime));
     }
 }

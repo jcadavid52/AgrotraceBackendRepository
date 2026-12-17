@@ -1,4 +1,4 @@
-using AgroTrace.Application.Exceptions;
+﻿using AgroTrace.Application.Exceptions;
 using AgroTrace.Application.Ports.Out;
 using AgroTrace.Domain.Aggregates.HarvestsOrders;
 using AgroTrace.Domain.Aggregates.HarvestsOrders.Dtos;
@@ -16,6 +16,7 @@ namespace AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder
         private readonly IGangRepository _gangRepository;
         private readonly IApplicationFertilizerRepository _applicationFertilizerRepository;
         private readonly IClock _clock;
+        private readonly IBusinessTimeZone _businessTimeZone;
         private readonly ICorrelationIdAccessor _correlationIdAccessor;
 
         public CreateHarvestOrderHandler(
@@ -24,6 +25,7 @@ namespace AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder
             IGangRepository gangRepository,
             IApplicationFertilizerRepository applicationFertilizerRepository,
             IClock clock,
+            IBusinessTimeZone businessTimeZone,
             ICorrelationIdAccessor correlationIdAccessor)
         {
             _harvestOrderRepository = harvestOrderRepository;
@@ -31,6 +33,7 @@ namespace AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder
             _gangRepository = gangRepository;
             _applicationFertilizerRepository = applicationFertilizerRepository;
             _clock = clock;
+            _businessTimeZone = businessTimeZone;
             _correlationIdAccessor = correlationIdAccessor;
         }
 
@@ -50,11 +53,8 @@ namespace AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder
 
             if (restrictiveInput != null)
             {
-                int remainingDays =
-                   DateOnly.FromDateTime(restrictiveInput.DateTimeFinishGracePeriod.DateTime)
-                   .DayNumber - request.DateStart.DayNumber;
-
-                restrictiveInput = restrictiveInput with { RemainingDays = remainingDays };
+                var finishDate = DateOnly.FromDateTime(restrictiveInput.DateTimeFinishGracePeriod.DateTime);
+                var remainingDays = finishDate.DayNumber - request.DateStart.DayNumber;
 
                 var restrictiveInputDetailDto = new RestrictiveInputDetailDto(
                         restrictiveInput.ApplicationFertilizerId,
@@ -88,6 +88,7 @@ namespace AgroTrace.Application.Features.HarvestsOrders.CreateHarvestOrder
                 request.GangId,
                 request.CutType,
                 _clock,
+                _businessTimeZone,
                 _correlationIdAccessor.CorrelationId);
 
             await _harvestOrderRepository.AddAsync(harvestOrder, cancellationToken);

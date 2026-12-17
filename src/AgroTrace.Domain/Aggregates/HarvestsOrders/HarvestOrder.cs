@@ -34,9 +34,10 @@ namespace AgroTrace.Domain.Aggregates.HarvestsOrders
             Guid gangId,
             CutType cutType,
             IClock clock,
+            IBusinessTimeZone businessTimeZone,
             string? correlationId)
         {
-            var dateTimeStart = ToLocalDateTimeOffset(dateStart, timeStart);
+            var dateTimeStart = businessTimeZone.ToDateTimeOffset(dateStart, timeStart);
             var harvestOrder = new HarvestOrder(
                 dateTimeStart,
                 estimatedGoalKilograms,
@@ -56,13 +57,6 @@ namespace AgroTrace.Domain.Aggregates.HarvestsOrders
                 plotId,
                 gangId));
             return harvestOrder;
-        }
-
-        private static DateTimeOffset ToLocalDateTimeOffset(DateOnly date, TimeOnly time)
-        {
-            var dateTime = date.ToDateTime(time);
-            var offset = TimeZoneInfo.Local.GetUtcOffset(dateTime);
-            return new DateTimeOffset(dateTime, offset);
         }
 
         public DateTimeOffset DateTimeStart { get; private set; }

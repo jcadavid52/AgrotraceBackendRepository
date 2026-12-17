@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
 {
     [DbContext(typeof(AgroTraceDbContext))]
-    [Migration("20261217000830_InitialDatabase")]
+    [Migration("20261217004657_InitialDatabase")]
     partial class InitialDatabase
     {
         /// <inheritdoc />

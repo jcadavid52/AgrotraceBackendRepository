@@ -1,4 +1,4 @@
-using AgroTrace.Domain.Aggregates.FertilizerProducts;
+﻿using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 
@@ -17,7 +17,8 @@ namespace AgroTrace.Domain.Aggregates.ApplicationsFertilizers
             string? observation,
             Guid plotId,
             Guid fertilizerProductId,
-            TypeFertilizer typeFertilizer) : base(Guid.NewGuid())
+            TypeFertilizer typeFertilizer,
+            IBusinessTimeZone businessTimeZone) : base(Guid.NewGuid())
         {
             if (dose <= 0)
                 throw new BusinessRuleException("APPLICATION_FERTILIZER_DOSE_INVALID", "La dosis debe ser mayor a cero.");
@@ -39,8 +40,12 @@ namespace AgroTrace.Domain.Aggregates.ApplicationsFertilizers
             PlotId = plotId;
             FertilizerProductId = fertilizerProductId;
             DaysGracePeriod = CalculateDaysGracePeriod(typeFertilizer);
-            DateTimeStartApplyAt = ToLocalDateTimeOffset(dateStartApplyAt, timeStartApplyAt);
-            DateTimeFinishGracePeriod = CalculateFinishDateGracePeriod(dateStartApplyAt, timeStartApplyAt, DaysGracePeriod);
+            DateTimeStartApplyAt = businessTimeZone.ToDateTimeOffset(dateStartApplyAt, timeStartApplyAt);
+
+            var finishLocal = dateStartApplyAt.ToDateTime(timeStartApplyAt).AddDays(DaysGracePeriod);
+            DateTimeFinishGracePeriod = businessTimeZone.ToDateTimeOffset(
+                DateOnly.FromDateTime(finishLocal),
+                TimeOnly.FromDateTime(finishLocal));
         }
 
         public static ApplicationFertilizer Create(
@@ -50,7 +55,8 @@ namespace AgroTrace.Domain.Aggregates.ApplicationsFertilizers
             string? observation,
             Guid plotId,
             Guid fertilizerProductId,
-            TypeFertilizer typeFertilizer)
+            TypeFertilizer typeFertilizer,
+            IBusinessTimeZone businessTimeZone)
         {
             return new ApplicationFertilizer(
                 dose,
@@ -59,7 +65,8 @@ namespace AgroTrace.Domain.Aggregates.ApplicationsFertilizers
                 observation,
                 plotId,
                 fertilizerProductId,
-                typeFertilizer);
+                typeFertilizer,
+                businessTimeZone);
         }
 
         private static int CalculateDaysGracePeriod(TypeFertilizer typeFertilizer)
@@ -73,25 +80,6 @@ namespace AgroTrace.Domain.Aggregates.ApplicationsFertilizers
                 TypeFertilizer.Fertigation => 7,
                 _ => throw new BusinessRuleException("APPLICATION_FERTILIZER_TYPE_INVALID", "El tipo de fertilizante no es válido."),
             };
-        }
-
-        private static DateTimeOffset ToLocalDateTimeOffset(DateOnly date, TimeOnly time)
-        {
-            var dateTime = date.ToDateTime(time);
-            var offset = TimeZoneInfo.Local.GetUtcOffset(dateTime);
-            return new DateTimeOffset(dateTime, offset);
-        }
-
-        private static DateTimeOffset CalculateFinishDateGracePeriod(
-            DateOnly dateStartApplyAt,
-            TimeOnly timeStartApplyAt,
-            int daysGracePeriod)
-        {
-            var startDateTime = dateStartApplyAt.ToDateTime(timeStartApplyAt);
-            var finishDateTime = startDateTime.AddDays(daysGracePeriod);
-            var offset = TimeZoneInfo.Local.GetUtcOffset(finishDateTime);
-
-            return new DateTimeOffset(finishDateTime, offset);
         }
 
         public decimal Dose { get; private set; }
