@@ -454,7 +454,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                     b.OwnsMany("AgroTrace.Domain.Aggregates.Gangs.Entities.Operator", "Operators", b1 =>
                         {
                             b1.Property<Guid>("Id")
-                                .ValueGeneratedOnAdd()
                                 .HasColumnType("uniqueidentifier");
 
                             b1.Property<bool>("Active")
@@ -518,6 +517,56 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .HasForeignKey("PlotId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.OwnsMany("AgroTrace.Domain.Aggregates.HarvestsOrders.Entities.HarvestCollection", "HarvestCollections", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTimeOffset>("CreatedAt")
+                                .HasColumnType("datetimeoffset");
+
+                            b1.Property<string>("CreatedBy")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<DateTimeOffset>("DateTimeCollection")
+                                .HasColumnType("datetimeoffset");
+
+                            b1.Property<Guid>("HarvestOrderId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<Guid>("OperatorId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("QuantityCrates")
+                                .HasColumnType("int");
+
+                            b1.Property<DateTimeOffset?>("UpdatedAt")
+                                .HasColumnType("datetimeoffset");
+
+                            b1.Property<string>("UpdatedBy")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<long>("Version")
+                                .HasColumnType("bigint");
+
+                            b1.Property<decimal>("WeightKilograms")
+                                .HasPrecision(18, 3)
+                                .HasColumnType("decimal(18,3)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("HarvestOrderId");
+
+                            b1.ToTable("HarvestCollections", "GestionCosecha");
+
+                            b1.WithOwner()
+                                .HasForeignKey("HarvestOrderId");
+                        });
+
+                    b.Navigation("HarvestCollections");
                 });
 
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Plots.Plot", b =>

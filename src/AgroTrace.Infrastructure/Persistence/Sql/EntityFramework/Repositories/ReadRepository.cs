@@ -14,7 +14,7 @@ public class ReadRepository<T, TId> : IReadRepository<T, TId>
 
     protected DbSet<T> Set => Context.Set<T>();
 
-    public async Task<T?> GetByIdAsync(TId id, CancellationToken cancellationToken = default) =>
+    public virtual async Task<T?> GetByIdAsync(TId id, CancellationToken cancellationToken = default) =>
         await Set.FindAsync(new object[] { id }, cancellationToken);
 
     public async Task<IReadOnlyList<T>> ListAsync(CancellationToken cancellationToken = default) =>

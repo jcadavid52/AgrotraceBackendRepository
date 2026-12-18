@@ -1,4 +1,4 @@
-using AgroTrace.Domain.Aggregates.Gangs;
+﻿using AgroTrace.Domain.Aggregates.Gangs;
 using AgroTrace.Domain.Aggregates.HarvestsOrders;
 using AgroTrace.Domain.Aggregates.Plots;
 using Microsoft.EntityFrameworkCore;
@@ -49,6 +49,20 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
                 .WithMany()
                 .HasForeignKey(h => h.GangId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.OwnsMany(h => h.HarvestCollections, collections =>
+            {
+                collections.ToTable("HarvestCollections", "GestionCosecha");
+                collections.HasKey(c => c.Id);
+                collections.Property(c => c.Id).ValueGeneratedNever();
+                collections.Property(c => c.WeightKilograms).IsRequired().HasPrecision(18, 3);
+                collections.Property(c => c.QuantityCrates).IsRequired();
+                collections.Property(c => c.OperatorId).IsRequired();
+                collections.Property(c => c.DateTimeCollection).IsRequired();
+                collections.WithOwner().HasForeignKey("HarvestOrderId");
+            });
+
+            builder.Navigation(h => h.HarvestCollections).UsePropertyAccessMode(PropertyAccessMode.Field);
         }
     }
 }

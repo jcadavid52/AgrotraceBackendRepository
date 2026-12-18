@@ -32,6 +32,7 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
             {
                 supervisor.ToTable("GangSupervisors", "GestionCosecha");
                 supervisor.HasKey(s => s.Id);
+                supervisor.Property(s => s.Id).ValueGeneratedNever();
                 supervisor.Property(s => s.Name).IsRequired().HasMaxLength(150);
                 supervisor.Property(s => s.Active).IsRequired();
             });
@@ -41,6 +42,7 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
             {
                 operators.ToTable("GangOperators", "GestionCosecha");
                 operators.HasKey(o => o.Id);
+                operators.Property(o => o.Id).ValueGeneratedNever();
                 operators.Property(o => o.Name).IsRequired().HasMaxLength(150);
                 operators.Property(o => o.Active).IsRequired();
                 operators.WithOwner().HasForeignKey("GangId");
