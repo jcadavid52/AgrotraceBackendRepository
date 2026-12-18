@@ -454,7 +454,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                     b.OwnsMany("AgroTrace.Domain.Aggregates.Gangs.Entities.Operator", "Operators", b1 =>
                         {
                             b1.Property<Guid>("Id")
-                                .ValueGeneratedOnAdd()
                                 .HasColumnType("uniqueidentifier");
 
                             b1.Property<bool>("Active")
@@ -522,7 +521,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                     b.OwnsMany("AgroTrace.Domain.Aggregates.HarvestsOrders.Entities.HarvestCollection", "HarvestCollections", b1 =>
                         {
                             b1.Property<Guid>("Id")
-                                .ValueGeneratedOnAdd()
                                 .HasColumnType("uniqueidentifier");
 
                             b1.Property<DateTimeOffset>("CreatedAt")

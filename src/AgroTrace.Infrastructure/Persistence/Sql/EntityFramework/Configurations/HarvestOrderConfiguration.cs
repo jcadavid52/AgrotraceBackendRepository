@@ -54,6 +54,7 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
             {
                 collections.ToTable("HarvestCollections", "GestionCosecha");
                 collections.HasKey(c => c.Id);
+                collections.Property(c => c.Id).ValueGeneratedNever();
                 collections.Property(c => c.WeightKilograms).IsRequired().HasPrecision(18, 3);
                 collections.Property(c => c.QuantityCrates).IsRequired();
                 collections.Property(c => c.OperatorId).IsRequired();
