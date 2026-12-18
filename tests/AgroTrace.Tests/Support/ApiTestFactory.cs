@@ -1,4 +1,4 @@
-using AgroTrace.Domain.Aggregates.CropsVarieties;
+﻿using AgroTrace.Domain.Aggregates.CropsVarieties;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Aggregates.Gangs;
 using AgroTrace.Domain.Aggregates.Gangs.Entities;
@@ -74,9 +74,18 @@ public sealed class ApiTestFactory : WebApplicationFactory<Program>
     }
 
     /// <summary>
-    /// Inserta una cuadrilla con supervisor en la base InMemory de la fábrica.
+    /// Inserta una cuadrilla con supervisor y un operario activo en la base InMemory de la fábrica.
     /// </summary>
     public async Task<Guid> SeedGangAsync(Guid farmId)
+    {
+        var (gangId, _) = await SeedGangWithOperatorAsync(farmId);
+        return gangId;
+    }
+
+    /// <summary>
+    /// Inserta una cuadrilla con supervisor y un operario activo en la base InMemory de la fábrica.
+    /// </summary>
+    public async Task<(Guid GangId, Guid OperatorId)> SeedGangWithOperatorAsync(Guid farmId)
     {
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AgroTraceDbContext>();
@@ -88,6 +97,32 @@ public sealed class ApiTestFactory : WebApplicationFactory<Program>
             farmId,
             clock,
             null);
+
+        var @operator = Operator.Create($"Operario {Guid.NewGuid():N}");
+        gang.AddOperator(@operator);
+
+        context.Gangs.Add(gang);
+        await context.SaveChangesAsync();
+
+        return (gang.Id, @operator.Id);
+    }
+
+    /// <summary>
+    /// Inserta una cuadrilla inactiva (sin operarios) en la base InMemory de la fábrica.
+    /// </summary>
+    public async Task<Guid> SeedInactiveGangAsync(Guid farmId)
+    {
+        using var scope = Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AgroTraceDbContext>();
+        var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+        var gang = Gang.Create(
+            $"GANG-{Guid.NewGuid():N}",
+            $"Cuadrilla {Guid.NewGuid():N}",
+            Supervisor.Create($"Supervisor {Guid.NewGuid():N}"),
+            farmId,
+            clock,
+            null);
+        gang.Deactivate();
 
         context.Gangs.Add(gang);
         await context.SaveChangesAsync();
