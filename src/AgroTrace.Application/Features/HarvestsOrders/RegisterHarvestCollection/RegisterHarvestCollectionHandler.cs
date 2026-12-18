@@ -1,4 +1,4 @@
-﻿using AgroTrace.Application.Exceptions;
+using AgroTrace.Application.Exceptions;
 using AgroTrace.Application.Ports.Out;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Repositories;
@@ -49,6 +49,13 @@ namespace AgroTrace.Application.Features.HarvestsOrders.RegisterHarvestCollectio
                     "No se encontró la cuadrilla asociada a la orden de cosecha.");
             }
 
+            if (!gang.Active)
+            {
+                throw new InactiveRelatedEntityException(
+                    "GANG_INACTIVE",
+                    "No se puede registrar una cuadrilla que está inactiva");
+            }
+
             var operatorExists = gang.Operators.Any(@operator => @operator.Id == request.OperatorId && @operator.Active);
             if (!operatorExists)
             {
@@ -68,6 +75,8 @@ namespace AgroTrace.Application.Features.HarvestsOrders.RegisterHarvestCollectio
                 _businessTimeZone);
 
             var collection = harvestOrder.HarvestCollections.Last();
+            decimal? remainingKilograms = harvestOrder.EstimatedGoalKilograms - harvestOrder.CumulativeKilograms;
+            int acumulateCrates = harvestOrder.HarvestCollections.Sum(ho => ho.QuantityCrates);
 
             return new RegisterHarvestCollectionResult(
                 collection.Id,
@@ -76,7 +85,10 @@ namespace AgroTrace.Application.Features.HarvestsOrders.RegisterHarvestCollectio
                 collection.DateTimeCollection,
                 collection.QuantityCrates,
                 collection.WeightKilograms,
-                harvestOrder.CumulativeKilograms ?? 0m);
+                harvestOrder.CumulativeKilograms ?? 0m,
+                acumulateCrates,
+                remainingKilograms ?? 0m,
+                harvestOrder.EstimatedGoalKilograms);
         }
     }
 }

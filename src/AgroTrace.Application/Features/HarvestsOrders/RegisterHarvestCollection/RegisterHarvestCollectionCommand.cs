@@ -1,4 +1,4 @@
-﻿using AgroTrace.Application.Ports.In;
+using AgroTrace.Application.Ports.In;
 
 namespace AgroTrace.Application.Features.HarvestsOrders.RegisterHarvestCollection
 {
@@ -9,7 +9,10 @@ namespace AgroTrace.Application.Features.HarvestsOrders.RegisterHarvestCollectio
         DateTimeOffset DateTimeCollection,
         int QuantityCrates,
         decimal WeightKilograms,
-        decimal CumulativeKilograms);
+        decimal CumulativeKilograms,
+        int AcumulateCrates,
+        decimal RemainingKilograms,
+        decimal EstimatedGoalKilograms);
 
     public sealed class RegisterHarvestCollectionCommand : ICommand<RegisterHarvestCollectionResult>
     {

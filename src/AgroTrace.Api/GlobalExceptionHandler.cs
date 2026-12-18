@@ -85,6 +85,13 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
     private (int StatusCode, string Title, string Detail, string? Code, IReadOnlyDictionary<string, string[]> Errors) Map(
         Exception exception) => exception switch
         {
+            InactiveRelatedEntityException ex => (
+                Normalize(ex.StatusCode),
+                ex.Title,
+                GetDetail(ex, ex.Message),
+                ex.Code,
+                ex.Errors),
+
             AppException ex => (
                 Normalize(ex.StatusCode),
                 ex.Title,
