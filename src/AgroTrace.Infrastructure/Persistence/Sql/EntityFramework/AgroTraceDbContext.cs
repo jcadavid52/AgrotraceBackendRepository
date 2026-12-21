@@ -1,11 +1,16 @@
 using AgroTrace.Application.Exceptions;
 using AgroTrace.Domain.Aggregates.ApplicationsFertilizers;
+using AgroTrace.Domain.Aggregates.CargoManifests;
 using AgroTrace.Domain.Aggregates.CropsVarieties;
+using AgroTrace.Domain.Aggregates.DestinationPlants;
+using AgroTrace.Domain.Aggregates.Drivers;
 using AgroTrace.Domain.Aggregates.Farms;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Aggregates.Gangs;
 using AgroTrace.Domain.Aggregates.HarvestsOrders;
 using AgroTrace.Domain.Aggregates.Plots;
+using AgroTrace.Domain.Aggregates.Sensors;
+using AgroTrace.Domain.Aggregates.Vehicles;
 using AgroTrace.Domain.Exceptions;
 using AgroTrace.Domain.Repositories;
 using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Outbox;
@@ -28,6 +33,11 @@ public sealed class AgroTraceDbContext : DbContext, IUnitOfWork
     public DbSet<HarvestOrder> HarvestOrders => Set<HarvestOrder>();
 
     public DbSet<Gang> Gangs => Set<Gang>();
+    public DbSet<CargoManifest> CargoManifests => Set<CargoManifest>();
+    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
+    public DbSet<Driver> Drivers => Set<Driver>();
+    public DbSet<DestinationPlant> DestinationPlants => Set<DestinationPlant>();
+    public DbSet<Sensor> Sensors => Set<Sensor>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

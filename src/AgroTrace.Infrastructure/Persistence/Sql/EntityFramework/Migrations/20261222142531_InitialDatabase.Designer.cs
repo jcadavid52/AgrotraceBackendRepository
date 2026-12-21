@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
 {
     [DbContext(typeof(AgroTraceDbContext))]
-    [Migration("20261218115806_FixOwnedEntityKeyGeneration")]
-    partial class FixOwnedEntityKeyGeneration
+    [Migration("20261222142531_InitialDatabase")]
+    partial class InitialDatabase
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -80,6 +80,82 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                     b.ToTable("ApplicationsFertilizers", "GestionFinca");
                 });
 
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.CargoManifests.CargoManifest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ColdChainStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DestinationPlantId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DriverId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("FarmId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.PrimitiveCollection<string>("HarvestOrderIds")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Observations")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset>("ScheduledDeparture")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("TotalShippedCrates")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalShippedWeight")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("VehicleId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DestinationPlantId");
+
+                    b.HasIndex("DriverId");
+
+                    b.HasIndex("FarmId");
+
+                    b.HasIndex("VehicleId");
+
+                    b.ToTable("CargoManifests", "GestionLogistica");
+                });
+
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.CropsVarieties.CropVariety", b =>
                 {
                     b.Property<Guid>("Id")
@@ -114,6 +190,76 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .IsUnique();
 
                     b.ToTable("CropVarieties", "GestionFinca");
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.DestinationPlants.DestinationPlant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DestinationPlants", "GestionLogistica");
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Drivers.Driver", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Drivers", "GestionLogistica");
                 });
 
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Farms.Farm", b =>
@@ -360,6 +506,84 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                     b.ToTable("Plots", "GestionFinca");
                 });
 
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Sensors.Sensor", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Sensors", "GestionLogistica");
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Vehicles.Vehicle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LicensePlate")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("SensorId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Vehicles", "GestionLogistica");
+                });
+
             modelBuilder.Entity("AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -410,6 +634,88 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .WithMany()
                         .HasForeignKey("PlotId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.CargoManifests.CargoManifest", b =>
+                {
+                    b.HasOne("AgroTrace.Domain.Aggregates.DestinationPlants.DestinationPlant", null)
+                        .WithMany()
+                        .HasForeignKey("DestinationPlantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AgroTrace.Domain.Aggregates.Drivers.Driver", null)
+                        .WithMany()
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AgroTrace.Domain.Aggregates.Farms.Farm", null)
+                        .WithMany()
+                        .HasForeignKey("FarmId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AgroTrace.Domain.Aggregates.Vehicles.Vehicle", null)
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsOne("AgroTrace.Domain.Aggregates.CargoManifests.CodeManifest", "Code", b1 =>
+                        {
+                            b1.Property<Guid>("CargoManifestId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTimeOffset>("ScheduledDeparture")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("CodeScheduledDeparture");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)")
+                                .HasColumnName("Code");
+
+                            b1.HasKey("CargoManifestId");
+
+                            b1.HasIndex("Value")
+                                .IsUnique();
+
+                            b1.ToTable("CargoManifests", "GestionLogistica");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CargoManifestId");
+                        });
+
+                    b.OwnsOne("AgroTrace.Domain.Aggregates.CargoManifests.TemperatureRange", "TemperatureRange", b1 =>
+                        {
+                            b1.Property<Guid>("CargoManifestId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<decimal>("MaxCelsius")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("MaxTemperatureCelsius");
+
+                            b1.Property<decimal>("MinCelsius")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("MinTemperatureCelsius");
+
+                            b1.HasKey("CargoManifestId");
+
+                            b1.ToTable("CargoManifests", "GestionLogistica");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CargoManifestId");
+                        });
+
+                    b.Navigation("Code")
+                        .IsRequired();
+
+                    b.Navigation("TemperatureRange")
                         .IsRequired();
                 });
 

@@ -16,5 +16,14 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Repositories
                 .Include(order => order.HarvestCollections)
                 .FirstOrDefaultAsync(order => order.Id == id, cancellationToken);
         }
+
+        public async Task<IReadOnlyCollection<HarvestOrder>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+        {
+            return await Set
+                .AsNoTracking()
+                .Include(order => order.HarvestCollections)
+                .Where(ho => ids.Contains(ho.Id))
+                .ToListAsync(cancellationToken);
+        }
     }
 }
