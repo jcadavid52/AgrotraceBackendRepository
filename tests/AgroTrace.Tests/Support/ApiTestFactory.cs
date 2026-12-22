@@ -1,7 +1,10 @@
 ﻿using AgroTrace.Domain.Aggregates.CropsVarieties;
+using AgroTrace.Domain.Aggregates.DestinationPlants;
+using AgroTrace.Domain.Aggregates.Drivers;
 using AgroTrace.Domain.Aggregates.FertilizerProducts;
 using AgroTrace.Domain.Aggregates.Gangs;
 using AgroTrace.Domain.Aggregates.Gangs.Entities;
+using AgroTrace.Domain.Aggregates.Vehicles;
 using AgroTrace.Domain.Common;
 using AgroTrace.Infrastructure.Persistence.Sql.EntityFramework;
 using Microsoft.AspNetCore.Authentication;
@@ -129,4 +132,44 @@ public sealed class ApiTestFactory : WebApplicationFactory<Program>
 
         return gang.Id;
     }
+
+    public async Task<int> SeedVehicleAsync()
+    {
+        using var scope = Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AgroTraceDbContext>();
+        var vehicle = Vehicle.Create(
+            $"SENSOR-{Guid.NewGuid():N}",
+            $"PLT-{Guid.NewGuid():N}".Substring(0, 12),
+            $"Vehiculo {Guid.NewGuid():N}");
+
+        context.Vehicles.Add(vehicle);
+        await context.SaveChangesAsync();
+
+        return vehicle.Id;
+    }
+
+    public async Task<int> SeedDriverAsync()
+    {
+        using var scope = Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AgroTraceDbContext>();
+        var driver = Driver.Create($"Conductor {Guid.NewGuid():N}");
+
+        context.Drivers.Add(driver);
+        await context.SaveChangesAsync();
+
+        return driver.Id;
+    }
+
+    public async Task<int> SeedDestinationPlantAsync()
+    {
+        using var scope = Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AgroTraceDbContext>();
+        var plant = DestinationPlant.Create($"Planta {Guid.NewGuid():N}");
+
+        context.DestinationPlants.Add(plant);
+        await context.SaveChangesAsync();
+
+        return plant.Id;
+    }
 }
+

@@ -26,7 +26,8 @@ public sealed class TestAuthHandler : AuthenticationHandler<AuthenticationScheme
             new Claim(ClaimTypes.NameIdentifier, "test-user-id"),
             new Claim(ClaimTypes.Name, "test-user"),
             new Claim(ClaimTypes.Role, "Agronomist"),
-            new Claim(ClaimTypes.Role, "FieldSupervisor")
+            new Claim(ClaimTypes.Role, "FieldSupervisor"),
+            new Claim(ClaimTypes.Role, "LogisticsSupervisor")
         };
 
         var identity = new ClaimsIdentity(claims, SchemeName);
