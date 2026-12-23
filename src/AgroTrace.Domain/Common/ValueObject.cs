@@ -11,9 +11,15 @@ namespace AgroTrace.Domain.Common
 
         public override bool Equals(object? obj) => obj is ValueObject v && Equals(v);
 
-        public override int GetHashCode() =>
-            GetEqualityComponents()
-                .Aggregate(0, (hash, c) => HashCode.Combine(hash, c));
+        public override int GetHashCode()
+        {
+            var hash = new HashCode();
+            foreach (var component in GetEqualityComponents())
+            {
+                hash.Add(component);
+            }
+            return hash.ToHashCode();
+        }
 
         public static bool operator ==(ValueObject? a, ValueObject? b) =>
             a is null ? b is null : a.Equals(b);

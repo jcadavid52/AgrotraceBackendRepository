@@ -6,5 +6,6 @@ namespace AgroTrace.Domain.Repositories
     {
         Task<bool> ExistsWithCodeAsync(string code, CancellationToken cancellationToken = default);
         Task<bool> ExistsByIdAsync(Guid id, CancellationToken cancellationToken = default);
+        Task<IReadOnlyCollection<Guid>> GetIdsFarmByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
     }
 }
