@@ -1,3 +1,4 @@
+using AgroTrace.Domain.Aggregates.CargoManifests.Entities;
 using AgroTrace.Domain.Aggregates.CargoManifests.Events;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
@@ -7,6 +8,7 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
     public sealed class CargoManifest : AuditableAggregateRoot<Guid>
     {
         private readonly List<Guid> _harvestOrderIds = new();
+        private readonly List<Telemetry> _telemetries = new();
 
         private CargoManifest() { }
 
@@ -211,6 +213,38 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
             ColdChainStatus = CargoManifestColdChainStatus.Alert;
         }
 
+        public Telemetry RegisterTelemetry(
+            decimal temperatureCelsius,
+            decimal relativeHumidity,
+            DateTimeOffset timeInfo,
+            string sensorId)
+        {
+            EnsureNotCancelled();
+
+            if (Status == CargoManifestStatus.Delivered)
+            {
+                throw new BusinessRuleException(
+                    "CARGO_MANIFEST_DELIVERED_CANNOT_REGISTER_TELEMETRY",
+                    "No se puede registrar telemetría en un manifiesto de carga entregado.");
+            }
+
+            var telemetry = Telemetry.Create(
+                temperatureCelsius,
+                relativeHumidity,
+                timeInfo,
+                Id,
+                sensorId);
+
+            _telemetries.Add(telemetry);
+
+            if (temperatureCelsius < TemperatureRange.MinCelsius || temperatureCelsius > TemperatureRange.MaxCelsius)
+            {
+                MarkColdChainAsAlert();
+            }
+
+            return telemetry;
+        }
+
         public void UpdateObservations(string? observations)
         {
             EnsureNotCancelled();
@@ -240,5 +274,7 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
         public int DestinationPlantId { get; private set; }
 
         public IReadOnlyCollection<Guid> HarvestOrderIds => _harvestOrderIds.AsReadOnly();
+
+        public IReadOnlyCollection<Telemetry> Telemetries => _telemetries.AsReadOnly();
     }
 }

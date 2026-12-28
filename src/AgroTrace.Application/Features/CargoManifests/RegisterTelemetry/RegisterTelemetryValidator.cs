@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace AgroTrace.Application.Features.Telemetries.RegisterTelemetry;
+namespace AgroTrace.Application.Features.CargoManifests.RegisterTelemetry;
 
 public sealed class RegisterTelemetryValidator : AbstractValidator<RegisterTelemetryCommand>
 {

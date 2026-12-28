@@ -10,7 +10,6 @@ using AgroTrace.Domain.Aggregates.Gangs;
 using AgroTrace.Domain.Aggregates.HarvestsOrders;
 using AgroTrace.Domain.Aggregates.Plots;
 using AgroTrace.Domain.Aggregates.Sensors;
-using AgroTrace.Domain.Aggregates.Telemetries;
 using AgroTrace.Domain.Aggregates.Vehicles;
 using AgroTrace.Domain.Exceptions;
 using AgroTrace.Domain.Repositories;
@@ -39,7 +38,6 @@ public sealed class AgroTraceDbContext : DbContext, IUnitOfWork
     public DbSet<Driver> Drivers => Set<Driver>();
     public DbSet<DestinationPlant> DestinationPlants => Set<DestinationPlant>();
     public DbSet<Sensor> Sensors => Set<Sensor>();
-    public DbSet<Telemetry> Telemetries => Set<Telemetry>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

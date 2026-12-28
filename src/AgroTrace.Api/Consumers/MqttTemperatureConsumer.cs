@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using AgroTrace.Application.Features.Telemetries.RegisterTelemetry;
+using AgroTrace.Application.Features.CargoManifests.RegisterTelemetry;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Repositories;
 using MediatR;

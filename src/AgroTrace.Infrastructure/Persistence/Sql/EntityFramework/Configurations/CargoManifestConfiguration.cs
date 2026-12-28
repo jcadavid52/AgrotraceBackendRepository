@@ -1,7 +1,9 @@
 using AgroTrace.Domain.Aggregates.CargoManifests;
+using AgroTrace.Domain.Aggregates.CargoManifests.Entities;
 using AgroTrace.Domain.Aggregates.DestinationPlants;
 using AgroTrace.Domain.Aggregates.Drivers;
 using AgroTrace.Domain.Aggregates.Farms;
+using AgroTrace.Domain.Aggregates.Sensors;
 using AgroTrace.Domain.Aggregates.Vehicles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -82,6 +84,30 @@ public sealed class CargoManifestConfiguration : IEntityTypeConfiguration<CargoM
                 .IsRequired()
                 .HasPrecision(18, 2);
         });
+
+        builder.OwnsMany(manifest => manifest.Telemetries, telemetries =>
+        {
+            telemetries.ToTable("Telemetries", "GestionLogistica");
+            telemetries.HasKey(telemetry => telemetry.Id);
+            telemetries.Property(telemetry => telemetry.Id).ValueGeneratedNever();
+            telemetries.Property(telemetry => telemetry.TemperatureCelsius)
+                .IsRequired()
+                .HasPrecision(18, 2);
+            telemetries.Property(telemetry => telemetry.RelativeHumidity)
+                .IsRequired()
+                .HasPrecision(18, 2);
+            telemetries.Property(telemetry => telemetry.TimeInfo).IsRequired();
+            telemetries.Property(telemetry => telemetry.CargoManifestId).IsRequired();
+            telemetries.Property(telemetry => telemetry.SensorId).IsRequired();
+            telemetries.WithOwner().HasForeignKey("CargoManifestId");
+            telemetries.HasOne<Sensor>()
+                .WithMany()
+                .HasForeignKey(telemetry => telemetry.SensorId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Navigation(manifest => manifest.Telemetries)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.HasOne<Farm>()
             .WithMany()

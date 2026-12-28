@@ -61,7 +61,6 @@ public static class DependencyInjection
         services.AddScoped<IDriverRepository, DriverRepository>();
         services.AddScoped<IDestinationPlantRepository, DestinationPlantRepository>();
         services.AddScoped<ISensorRepository, SensorRepository>();
-        services.AddScoped<ITelemetryRepository, TelemetryRepository>();
         services.AddScoped<IOutboxStore, OutboxStore>();
         services.AddScoped<IEventPublisher, OutboxEventPublisher>();
         services.AddScoped<IDatabaseHealth, DatabaseHealth>();

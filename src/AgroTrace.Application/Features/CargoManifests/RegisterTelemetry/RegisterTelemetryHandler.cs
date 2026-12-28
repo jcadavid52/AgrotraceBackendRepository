@@ -1,22 +1,18 @@
 using AgroTrace.Application.Exceptions;
-using AgroTrace.Domain.Aggregates.Telemetries;
 using AgroTrace.Domain.Repositories;
 using MediatR;
 
-namespace AgroTrace.Application.Features.Telemetries.RegisterTelemetry;
+namespace AgroTrace.Application.Features.CargoManifests.RegisterTelemetry;
 
 public sealed class RegisterTelemetryHandler : IRequestHandler<RegisterTelemetryCommand>
 {
-    private readonly ITelemetryRepository _telemetryRepository;
     private readonly ICargoManifestRepository _cargoManifestRepository;
     private readonly ISensorRepository _sensorRepository;
 
     public RegisterTelemetryHandler(
-        ITelemetryRepository telemetryRepository,
         ICargoManifestRepository cargoManifestRepository,
         ISensorRepository sensorRepository)
     {
-        _telemetryRepository = telemetryRepository;
         _cargoManifestRepository = cargoManifestRepository;
         _sensorRepository = sensorRepository;
     }
@@ -39,13 +35,10 @@ public sealed class RegisterTelemetryHandler : IRequestHandler<RegisterTelemetry
                 "No se encontró el sensor especificado.");
         }
 
-        var telemetry = new Telemetry(
+        cargoManifest.RegisterTelemetry(
             request.TemperatureCelsius,
             request.RelativeHumidity,
             request.TimeInfo,
-            request.CargoManifestId,
             request.SensorId);
-
-        await _telemetryRepository.AddAsync(telemetry, cancellationToken);
     }
 }

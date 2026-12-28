@@ -1,18 +1,18 @@
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 
-namespace AgroTrace.Domain.Aggregates.Telemetries
+namespace AgroTrace.Domain.Aggregates.CargoManifests.Entities
 {
-    public sealed class Telemetry : AggregateRoot<Guid>
+    public sealed class Telemetry : AuditableEntity<Guid>
     {
-        private Telemetry(){ }
+        private Telemetry() { }
 
-        public Telemetry(
+        private Telemetry(
             decimal temperatureCelsius,
             decimal relativeHumidity,
             DateTimeOffset timeInfo,
             Guid cargoManifestId,
-            string sensorId): base(Guid.NewGuid())
+            string sensorId) : base(Guid.NewGuid())
         {
             if (temperatureCelsius < -273.15m)
                 throw new BusinessRuleException(
@@ -45,6 +45,14 @@ namespace AgroTrace.Domain.Aggregates.Telemetries
             CargoManifestId = cargoManifestId;
             SensorId = sensorId;
         }
+
+        internal static Telemetry Create(
+            decimal temperatureCelsius,
+            decimal relativeHumidity,
+            DateTimeOffset timeInfo,
+            Guid cargoManifestId,
+            string sensorId) =>
+            new(temperatureCelsius, relativeHumidity, timeInfo, cargoManifestId, sensorId);
 
         public decimal TemperatureCelsius { get; private set; }
         public decimal RelativeHumidity { get; private set; }

@@ -1,6 +1,6 @@
 using AgroTrace.Application.Ports.In;
 
-namespace AgroTrace.Application.Features.Telemetries.RegisterTelemetry;
+namespace AgroTrace.Application.Features.CargoManifests.RegisterTelemetry;
 
 public sealed record RegisterTelemetryCommand(
     decimal TemperatureCelsius,

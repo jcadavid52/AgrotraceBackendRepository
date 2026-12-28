@@ -536,40 +536,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                     b.ToTable("Sensors", "GestionLogistica");
                 });
 
-            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Telemetries.Telemetry", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CargoManifestId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<decimal>("RelativeHumidity")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("SensorId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<decimal>("TemperatureCelsius")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<DateTimeOffset>("TimeInfo")
-                        .HasColumnType("datetimeoffset");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CargoManifestId");
-
-                    b.HasIndex("SensorId");
-
-                    b.ToTable("Telemetries", "GestionLogistica");
-                });
-
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Vehicles.Vehicle", b =>
                 {
                     b.Property<int>("Id")
@@ -720,6 +686,64 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                                 .HasForeignKey("CargoManifestId");
                         });
 
+                    b.OwnsMany("AgroTrace.Domain.Aggregates.CargoManifests.Entities.Telemetry", "Telemetries", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<Guid>("CargoManifestId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTimeOffset>("CreatedAt")
+                                .HasColumnType("datetimeoffset");
+
+                            b1.Property<string>("CreatedBy")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<decimal>("RelativeHumidity")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)");
+
+                            b1.Property<string>("SensorId")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(100)");
+
+                            b1.Property<decimal>("TemperatureCelsius")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)");
+
+                            b1.Property<DateTimeOffset>("TimeInfo")
+                                .HasColumnType("datetimeoffset");
+
+                            b1.Property<DateTimeOffset?>("UpdatedAt")
+                                .HasColumnType("datetimeoffset");
+
+                            b1.Property<string>("UpdatedBy")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<long>("Version")
+                                .HasColumnType("bigint");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("CargoManifestId");
+
+                            b1.HasIndex("SensorId");
+
+                            b1.ToTable("Telemetries", "GestionLogistica");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CargoManifestId");
+
+                            b1.HasOne("AgroTrace.Domain.Aggregates.Sensors.Sensor", null)
+                                .WithMany()
+                                .HasForeignKey("SensorId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired();
+                        });
+
                     b.OwnsOne("AgroTrace.Domain.Aggregates.CargoManifests.TemperatureRange", "TemperatureRange", b1 =>
                         {
                             b1.Property<Guid>("CargoManifestId")
@@ -745,6 +769,8 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
 
                     b.Navigation("Code")
                         .IsRequired();
+
+                    b.Navigation("Telemetries");
 
                     b.Navigation("TemperatureRange")
                         .IsRequired();
@@ -921,21 +947,6 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .WithMany()
                         .HasForeignKey("FarmId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Telemetries.Telemetry", b =>
-                {
-                    b.HasOne("AgroTrace.Domain.Aggregates.CargoManifests.CargoManifest", null)
-                        .WithMany()
-                        .HasForeignKey("CargoManifestId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("AgroTrace.Domain.Aggregates.Sensors.Sensor", null)
-                        .WithMany()
-                        .HasForeignKey("SensorId")
-                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 #pragma warning restore 612, 618
