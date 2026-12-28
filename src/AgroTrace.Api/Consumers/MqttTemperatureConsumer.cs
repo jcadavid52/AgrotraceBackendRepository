@@ -1,6 +1,10 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using AgroTrace.Application.Features.Telemetries.RegisterTelemetry;
+using AgroTrace.Domain.Common;
+using AgroTrace.Domain.Repositories;
+using MediatR;
 using Microsoft.Extensions.Options;
 using MQTTnet;
 
@@ -9,7 +13,9 @@ namespace AgroTrace.Api.Consumers
     public sealed record TemperatureReading(
         [property: JsonPropertyName("deviceId")] string SensorId,
         [property: JsonPropertyName("celsius")] double Celsius,
-        [property: JsonPropertyName("humidity")] double HumidityPercent
+        [property: JsonPropertyName("humidity")] double HumidityPercent,
+        [property: JsonPropertyName("timestampUtc")] DateTimeOffset? TimestampUtc = null,
+        [property: JsonPropertyName("cargoManifestId")] Guid? CargoManifestId = null
     );
     public class MqttTemperatureConsumer : BackgroundService
     {
@@ -37,7 +43,7 @@ namespace AgroTrace.Api.Consumers
                 .WithCleanSession()
                 .Build();
 
-            client.ApplicationMessageReceivedAsync += e =>
+            client.ApplicationMessageReceivedAsync += async e =>
             {
                 try
                 {
@@ -47,24 +53,47 @@ namespace AgroTrace.Api.Consumers
                         PropertyNameCaseInsensitive = true
                     });
 
-                    if (reading is not null)
+                    if (reading is null)
                     {
-                        _logger.LogInformation(
-                            "Sensor {SensorId}: {Celsius:F2} °C ({Humidity})",
-                            reading.SensorId, reading.Celsius, reading.HumidityPercent);
-
-                        // NOTA: Para usar servicios Scoped (como MediatR o Repositorios) en un BackgroundService:
-                        // using var scope = _scopeFactory.CreateScope();
-                        // var mediator = scope.ServiceProvider.GetRequiredService<ISender>();
-                        // await mediator.Send(new RegisterTemperatureCommand(reading.SensorId, reading.Celsius, reading.TimestampUtc));
+                        _logger.LogWarning("Mensaje MQTT ignorado: no se pudo deserializar el payload.");
+                        return;
                     }
+
+                    _logger.LogInformation(
+                        "Sensor {SensorId}: {Celsius:F2} °C ({HumidityPercent}%)",
+                        reading.SensorId, reading.Celsius, reading.HumidityPercent);
+
+                    await using var scope = _scopeFactory.CreateAsyncScope();
+                    var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+                    var cargoManifestRepository = scope.ServiceProvider.GetRequiredService<ICargoManifestRepository>();
+                    var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+
+                    var cargoManifestId = reading.CargoManifestId
+                        ?? await cargoManifestRepository.GetActiveCargoManifestIdAsync(stoppingToken);
+
+                    if (cargoManifestId is null)
+                    {
+                        _logger.LogWarning(
+                            "No hay un manifiesto de carga activo para registrar la telemetría del sensor {SensorId}.",
+                            reading.SensorId);
+                        return;
+                    }
+
+                    var timeInfo = reading.TimestampUtc ?? clock.UtcNow;
+
+                    await sender.Send(
+                        new RegisterTelemetryCommand(
+                            (decimal)reading.Celsius,
+                            (decimal)reading.HumidityPercent,
+                            timeInfo,
+                            cargoManifestId.Value,
+                            reading.SensorId),
+                        stoppingToken);
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Error al procesar mensaje MQTT");
                 }
-
-                return Task.CompletedTask;
             };
 
             client.DisconnectedAsync += async e =>

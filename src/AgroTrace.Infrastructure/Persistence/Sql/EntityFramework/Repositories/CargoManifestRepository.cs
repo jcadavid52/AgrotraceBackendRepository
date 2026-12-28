@@ -10,6 +10,18 @@ public sealed class CargoManifestRepository : Repository<CargoManifest, Guid>, I
     {
     }
 
+    public async Task<Guid?> GetActiveCargoManifestIdAsync(CancellationToken cancellationToken = default)
+    {
+        var id = await Set
+            .AsNoTracking()
+            .Where(manifest => manifest.Status == CargoManifestStatus.InProgress)
+            .OrderByDescending(manifest => manifest.ScheduledDeparture)
+            .Select(manifest => manifest.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return id == Guid.Empty ? null : id;
+    }
+
     public async Task<bool> HasManifestForHarvestOrderAsync(
         Guid harvestOrderId,
         CancellationToken cancellationToken = default)

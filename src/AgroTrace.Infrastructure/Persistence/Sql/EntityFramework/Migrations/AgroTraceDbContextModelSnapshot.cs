@@ -536,6 +536,40 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                     b.ToTable("Sensors", "GestionLogistica");
                 });
 
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Telemetries.Telemetry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CargoManifestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("RelativeHumidity")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("SensorId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("TemperatureCelsius")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTimeOffset>("TimeInfo")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CargoManifestId");
+
+                    b.HasIndex("SensorId");
+
+                    b.ToTable("Telemetries", "GestionLogistica");
+                });
+
             modelBuilder.Entity("AgroTrace.Domain.Aggregates.Vehicles.Vehicle", b =>
                 {
                     b.Property<int>("Id")
@@ -887,6 +921,21 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Migrations
                         .WithMany()
                         .HasForeignKey("FarmId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AgroTrace.Domain.Aggregates.Telemetries.Telemetry", b =>
+                {
+                    b.HasOne("AgroTrace.Domain.Aggregates.CargoManifests.CargoManifest", null)
+                        .WithMany()
+                        .HasForeignKey("CargoManifestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AgroTrace.Domain.Aggregates.Sensors.Sensor", null)
+                        .WithMany()
+                        .HasForeignKey("SensorId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

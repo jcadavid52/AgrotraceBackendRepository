@@ -25,7 +25,7 @@ public sealed class SensorDataSeeder : IDataSeeder
 
         var sensors = new[]
         {
-            Sensor.Create("SENSOR-TC-001", "Sensor de temperatura 1"),
+            Sensor.Create("esp32-01", "Sensor de temperatura 1"),
             Sensor.Create("SENSOR-TC-002", "Sensor de temperatura 2"),
             Sensor.Create("SENSOR-TC-003", "Sensor de temperatura 3")
         };

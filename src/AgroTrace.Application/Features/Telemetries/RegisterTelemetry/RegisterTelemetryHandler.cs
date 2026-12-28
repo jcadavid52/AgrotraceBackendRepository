@@ -7,12 +7,12 @@ namespace AgroTrace.Application.Features.Telemetries.RegisterTelemetry;
 
 public sealed class RegisterTelemetryHandler : IRequestHandler<RegisterTelemetryCommand>
 {
-    private readonly IRepository<Telemetry, Guid> _telemetryRepository;
+    private readonly ITelemetryRepository _telemetryRepository;
     private readonly ICargoManifestRepository _cargoManifestRepository;
     private readonly ISensorRepository _sensorRepository;
 
     public RegisterTelemetryHandler(
-        IRepository<Telemetry, Guid> telemetryRepository,
+        ITelemetryRepository telemetryRepository,
         ICargoManifestRepository cargoManifestRepository,
         ISensorRepository sensorRepository)
     {
