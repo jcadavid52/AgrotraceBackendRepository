@@ -217,7 +217,8 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
             decimal temperatureCelsius,
             decimal relativeHumidity,
             DateTimeOffset timeInfo,
-            string sensorId)
+            string sensorId,
+            IReadOnlyCollection<string> variertiesNames)
         {
             EnsureNotCancelled();
 
@@ -240,6 +241,24 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
             if (temperatureCelsius < TemperatureRange.MinCelsius || temperatureCelsius > TemperatureRange.MaxCelsius)
             {
                 MarkColdChainAsAlert();
+            }
+
+            if(variertiesNames.Count <= 0)
+            {
+                //TODO: manejar exception
+            }
+
+            foreach(var variertyName in variertiesNames)
+            {
+                if(variertyName == "Aguacate Hass")
+                {
+
+                }
+
+                if(variertyName == "Aguacate Gulupa")
+                {
+
+                }
             }
 
             return telemetry;

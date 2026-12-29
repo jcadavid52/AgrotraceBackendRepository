@@ -8,13 +8,16 @@ public sealed class RegisterTelemetryHandler : IRequestHandler<RegisterTelemetry
 {
     private readonly ICargoManifestRepository _cargoManifestRepository;
     private readonly ISensorRepository _sensorRepository;
+    private readonly IHarvestOrderRepository _harvestOrderRepository;
 
     public RegisterTelemetryHandler(
         ICargoManifestRepository cargoManifestRepository,
-        ISensorRepository sensorRepository)
+        ISensorRepository sensorRepository,
+        IHarvestOrderRepository harvestOrderRepository)
     {
         _cargoManifestRepository = cargoManifestRepository;
         _sensorRepository = sensorRepository;
+        _harvestOrderRepository = harvestOrderRepository;
     }
 
     public async Task Handle(RegisterTelemetryCommand request, CancellationToken cancellationToken)
@@ -35,10 +38,13 @@ public sealed class RegisterTelemetryHandler : IRequestHandler<RegisterTelemetry
                 "No se encontró el sensor especificado.");
         }
 
+        var variertiesNames = await _harvestOrderRepository.GetVariertiesNamesWithIdsAsync(cargoManifest.HarvestOrderIds, cancellationToken);
+
         cargoManifest.RegisterTelemetry(
             request.TemperatureCelsius,
             request.RelativeHumidity,
             request.TimeInfo,
-            request.SensorId);
+            request.SensorId,
+            variertiesNames);
     }
 }
