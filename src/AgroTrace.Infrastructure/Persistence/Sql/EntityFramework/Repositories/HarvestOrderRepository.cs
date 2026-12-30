@@ -1,3 +1,4 @@
+using AgroTrace.Domain.Aggregates.CropsVarieties;
 using AgroTrace.Domain.Aggregates.HarvestsOrders;
 using AgroTrace.Domain.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -29,20 +30,20 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Repositories
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<IReadOnlyCollection<string>> GetVariertiesNamesWithIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyCollection<CropVarietyType>> GetVarietyTypesByHarvestOrderIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
         {
-            var names = await (
+            var types = await (
                 from ho in Set.AsNoTracking()
                 join p in _context.Plots.AsNoTracking()
                     on ho.PlotId equals p.Id
                 join cv in _context.CropVarieties.AsNoTracking()
                     on p.CropVarietyId equals cv.Id
                 where ids.Contains(ho.Id)
-                select cv.Name)
+                select cv.Type)
                 .Distinct()
                 .ToListAsync(cancellationToken);
 
-            return names;
+            return types;
         }
     }
 }

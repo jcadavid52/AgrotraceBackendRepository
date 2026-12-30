@@ -272,13 +272,14 @@ public sealed class CargoManifestTests
     public void ColdChainTransitions_RespectCancelledState()
     {
         var manifest = CreateManifest();
-        manifest.MarkColdChainAsAlert();
+        manifest.MarkColdChainAsAlert(10m, _clock.UtcNow, "sensor-1", _clock, "corr-1");
         manifest.ColdChainStatus.ShouldBe(CargoManifestColdChainStatus.Alert);
         manifest.MarkColdChainAsStable();
         manifest.ColdChainStatus.ShouldBe(CargoManifestColdChainStatus.Stable);
 
         manifest.Cancel(_clock, null);
-        var ex = Should.Throw<BusinessRuleException>(() => manifest.MarkColdChainAsAlert());
+        var ex = Should.Throw<BusinessRuleException>(() =>
+            manifest.MarkColdChainAsAlert(10m, _clock.UtcNow, "sensor-1", _clock, "corr-1"));
         ex.Code.ShouldBe("CARGO_MANIFEST_CANCELLED");
     }
 

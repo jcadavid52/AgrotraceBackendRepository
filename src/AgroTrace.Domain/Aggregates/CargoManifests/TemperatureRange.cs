@@ -6,7 +6,7 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
     public sealed class TemperatureRange : ValueObject
     {
         private const decimal MinAllowedCelsius = 0m;
-        private const decimal MaxAllowedCelsius = 20m;
+        private const decimal MaxAllowedCelsius = 9m;
 
         public decimal MinCelsius { get; }
         public decimal MaxCelsius { get; }
@@ -35,6 +35,9 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
 
             return new TemperatureRange(minCelsius, maxCelsius);
         }
+
+        public bool IsOutside(decimal temperatureCelsius) =>
+            temperatureCelsius < MinCelsius || temperatureCelsius > MaxCelsius;
 
         protected override IEnumerable<object?> GetEqualityComponents()
         {

@@ -1,5 +1,6 @@
 using AgroTrace.Domain.Aggregates.CargoManifests.Entities;
 using AgroTrace.Domain.Aggregates.CargoManifests.Events;
+using AgroTrace.Domain.Aggregates.CropsVarieties;
 using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Exceptions;
 
@@ -207,10 +208,28 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
             ColdChainStatus = CargoManifestColdChainStatus.Stable;
         }
 
-        public void MarkColdChainAsAlert()
+        public void MarkColdChainAsAlert(
+            decimal temperatureCelsius,
+            DateTimeOffset detectedAt,
+            string sensorId,
+            IClock clock,
+            string? correlationId)
         {
             EnsureNotCancelled();
+
+            if (ColdChainStatus == CargoManifestColdChainStatus.Alert)
+            {
+                return;
+            }
+
             ColdChainStatus = CargoManifestColdChainStatus.Alert;
+            Raise(new CargoManifestColdChainAlertedEvent(
+                Id,
+                clock,
+                correlationId,
+                temperatureCelsius,
+                detectedAt,
+                sensorId));
         }
 
         public Telemetry RegisterTelemetry(
@@ -218,7 +237,9 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
             decimal relativeHumidity,
             DateTimeOffset timeInfo,
             string sensorId,
-            IReadOnlyCollection<string> variertiesNames)
+            IReadOnlyCollection<CropVarietyType> varietyTypes,
+            IClock clock,
+            string? correlationId)
         {
             EnsureNotCancelled();
 
@@ -227,6 +248,13 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
                 throw new BusinessRuleException(
                     "CARGO_MANIFEST_DELIVERED_CANNOT_REGISTER_TELEMETRY",
                     "No se puede registrar telemetría en un manifiesto de carga entregado.");
+            }
+
+            if (varietyTypes is null || varietyTypes.Count == 0)
+            {
+                throw new BusinessRuleException(
+                    "CARGO_MANIFEST_VARIETIES_REQUIRED",
+                    "No se encontraron variedades asociadas a las órdenes de cosecha del manifiesto.");
             }
 
             var telemetry = Telemetry.Create(
@@ -238,27 +266,15 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
 
             _telemetries.Add(telemetry);
 
-            if (temperatureCelsius < TemperatureRange.MinCelsius || temperatureCelsius > TemperatureRange.MaxCelsius)
+            var immediateBreach = TemperatureRange.IsOutside(temperatureCelsius);
+            var sustainedBreach = ColdChainOptimalRangePolicy.HasSustainedOutOfRangeBreach(
+                _telemetries,
+                varietyTypes,
+                timeInfo);
+
+            if (immediateBreach || sustainedBreach)
             {
-                MarkColdChainAsAlert();
-            }
-
-            if(variertiesNames.Count <= 0)
-            {
-                //TODO: manejar exception
-            }
-
-            foreach(var variertyName in variertiesNames)
-            {
-                if(variertyName == "Aguacate Hass")
-                {
-
-                }
-
-                if(variertyName == "Aguacate Gulupa")
-                {
-
-                }
+                MarkColdChainAsAlert(temperatureCelsius, timeInfo, sensorId, clock, correlationId);
             }
 
             return telemetry;

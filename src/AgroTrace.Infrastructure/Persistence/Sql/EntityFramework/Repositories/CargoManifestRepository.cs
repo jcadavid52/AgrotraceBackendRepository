@@ -10,6 +10,13 @@ public sealed class CargoManifestRepository : Repository<CargoManifest, Guid>, I
     {
     }
 
+    public override async Task<CargoManifest?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await Set
+            .Include(manifest => manifest.Telemetries)
+            .FirstOrDefaultAsync(manifest => manifest.Id == id, cancellationToken);
+    }
+
     public async Task<Guid?> GetActiveCargoManifestIdAsync(CancellationToken cancellationToken = default)
     {
         var id = await Set

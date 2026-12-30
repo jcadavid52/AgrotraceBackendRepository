@@ -1,4 +1,6 @@
 using AgroTrace.Application.Exceptions;
+using AgroTrace.Application.Ports.Out;
+using AgroTrace.Domain.Common;
 using AgroTrace.Domain.Repositories;
 using MediatR;
 
@@ -9,15 +11,21 @@ public sealed class RegisterTelemetryHandler : IRequestHandler<RegisterTelemetry
     private readonly ICargoManifestRepository _cargoManifestRepository;
     private readonly ISensorRepository _sensorRepository;
     private readonly IHarvestOrderRepository _harvestOrderRepository;
+    private readonly IClock _clock;
+    private readonly ICorrelationIdAccessor _correlationIdAccessor;
 
     public RegisterTelemetryHandler(
         ICargoManifestRepository cargoManifestRepository,
         ISensorRepository sensorRepository,
-        IHarvestOrderRepository harvestOrderRepository)
+        IHarvestOrderRepository harvestOrderRepository,
+        IClock clock,
+        ICorrelationIdAccessor correlationIdAccessor)
     {
         _cargoManifestRepository = cargoManifestRepository;
         _sensorRepository = sensorRepository;
         _harvestOrderRepository = harvestOrderRepository;
+        _clock = clock;
+        _correlationIdAccessor = correlationIdAccessor;
     }
 
     public async Task Handle(RegisterTelemetryCommand request, CancellationToken cancellationToken)
@@ -38,13 +46,15 @@ public sealed class RegisterTelemetryHandler : IRequestHandler<RegisterTelemetry
                 "No se encontró el sensor especificado.");
         }
 
-        var variertiesNames = await _harvestOrderRepository.GetVariertiesNamesWithIdsAsync(cargoManifest.HarvestOrderIds, cancellationToken);
+        var varietyTypes = await _harvestOrderRepository.GetVarietyTypesByHarvestOrderIdsAsync(cargoManifest.HarvestOrderIds, cancellationToken);
 
         cargoManifest.RegisterTelemetry(
             request.TemperatureCelsius,
             request.RelativeHumidity,
             request.TimeInfo,
             request.SensorId,
-            variertiesNames);
+            varietyTypes,
+            _clock,
+            _correlationIdAccessor.CorrelationId);
     }
 }
