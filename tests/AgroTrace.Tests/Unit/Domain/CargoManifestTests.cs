@@ -1,5 +1,6 @@
-﻿using AgroTrace.Domain.Aggregates.CargoManifests;
+using AgroTrace.Domain.Aggregates.CargoManifests;
 using AgroTrace.Domain.Aggregates.CargoManifests.Events;
+using AgroTrace.Domain.Aggregates.CropsVarieties;
 using AgroTrace.Domain.Exceptions;
 using AgroTrace.Tests.Support;
 using Shouldly;
@@ -281,6 +282,156 @@ public sealed class CargoManifestTests
         var ex = Should.Throw<BusinessRuleException>(() =>
             manifest.MarkColdChainAsAlert(10m, _clock.UtcNow, "sensor-1", _clock, "corr-1"));
         ex.Code.ShouldBe("CARGO_MANIFEST_CANCELLED");
+    }
+
+    [Fact]
+    public void RegisterTelemetry_ValidReadingInsideRange_AddsTelemetryAndKeepsStable()
+    {
+        var manifest = CreateManifest(minTemp: 2m, maxTemp: 8m);
+        manifest.ClearDomainEvents();
+        var timeInfo = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero);
+
+        var telemetry = manifest.RegisterTelemetry(
+            5m,
+            70m,
+            timeInfo,
+            "sensor-1",
+            new[] { CropVarietyType.Hass },
+            _clock,
+            "corr-telemetry");
+
+        manifest.Telemetries.Count.ShouldBe(1);
+        manifest.Telemetries.Single().ShouldBe(telemetry);
+        telemetry.TemperatureCelsius.ShouldBe(5m);
+        telemetry.RelativeHumidity.ShouldBe(70m);
+        telemetry.TimeInfo.ShouldBe(timeInfo);
+        telemetry.SensorId.ShouldBe("sensor-1");
+        telemetry.CargoManifestId.ShouldBe(manifest.Id);
+        manifest.ColdChainStatus.ShouldBe(CargoManifestColdChainStatus.Stable);
+        manifest.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void RegisterTelemetry_TemperatureOutsideManifestRange_RaisesAlertEventOnce()
+    {
+        var manifest = CreateManifest(minTemp: 2m, maxTemp: 8m);
+        manifest.ClearDomainEvents();
+        var timeInfo = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero);
+
+        manifest.RegisterTelemetry(9m, 70m, timeInfo, "sensor-1", new[] { CropVarietyType.Hass }, _clock, "corr-telemetry");
+
+        manifest.ColdChainStatus.ShouldBe(CargoManifestColdChainStatus.Alert);
+        var evt = manifest.DomainEvents.Single().ShouldBeOfType<CargoManifestColdChainAlertedEvent>();
+        evt.AggregateId.ShouldBe(manifest.Id);
+        evt.CorrelationId.ShouldBe("corr-telemetry");
+        evt.TemperatureCelsius.ShouldBe(9m);
+        evt.DetectedAt.ShouldBe(timeInfo);
+        evt.SensorId.ShouldBe("sensor-1");
+
+        manifest.RegisterTelemetry(10m, 70m, timeInfo.AddMinutes(1), "sensor-1", new[] { CropVarietyType.Hass }, _clock, "corr-telemetry");
+        manifest.DomainEvents.OfType<CargoManifestColdChainAlertedEvent>().Count().ShouldBe(1);
+        manifest.Telemetries.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public void RegisterTelemetry_EmptyVarietyTypes_Throws()
+    {
+        var manifest = CreateManifest();
+        var ex = Should.Throw<BusinessRuleException>(() =>
+            manifest.RegisterTelemetry(5m, 70m, _clock.UtcNow, "sensor-1", Array.Empty<CropVarietyType>(), _clock, null));
+
+        ex.Code.ShouldBe("CARGO_MANIFEST_VARIETIES_REQUIRED");
+        manifest.Telemetries.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void RegisterTelemetry_WhenCancelled_Throws()
+    {
+        var manifest = CreateManifest();
+        manifest.Cancel(_clock, null);
+
+        var ex = Should.Throw<BusinessRuleException>(() =>
+            manifest.RegisterTelemetry(5m, 70m, _clock.UtcNow, "sensor-1", new[] { CropVarietyType.Hass }, _clock, null));
+
+        ex.Code.ShouldBe("CARGO_MANIFEST_CANCELLED");
+    }
+
+    [Fact]
+    public void RegisterTelemetry_WhenDelivered_Throws()
+    {
+        var manifest = CreateManifest();
+        manifest.MarkAsDelivered(_clock, null);
+
+        var ex = Should.Throw<BusinessRuleException>(() =>
+            manifest.RegisterTelemetry(5m, 70m, _clock.UtcNow, "sensor-1", new[] { CropVarietyType.Hass }, _clock, null));
+
+        ex.Code.ShouldBe("CARGO_MANIFEST_DELIVERED_CANNOT_REGISTER_TELEMETRY");
+    }
+
+    [Fact]
+    public void RegisterTelemetry_HassSustainedOutOfRangeForMoreThanFiveMinutes_RaisesAlert()
+    {
+        var manifest = CreateManifest(minTemp: 0m, maxTemp: 9m);
+        manifest.ClearDomainEvents();
+        var t0 = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero);
+
+        manifest.RegisterTelemetry(3m, 70m, t0, "sensor-1", new[] { CropVarietyType.Hass }, _clock, "corr-1");
+        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(5), "sensor-1", new[] { CropVarietyType.Hass }, _clock, "corr-1");
+
+        manifest.ColdChainStatus.ShouldBe(CargoManifestColdChainStatus.Stable);
+        manifest.DomainEvents.ShouldBeEmpty();
+
+        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(5).AddSeconds(1), "sensor-1", new[] { CropVarietyType.Hass }, _clock, "corr-1");
+
+        manifest.ColdChainStatus.ShouldBe(CargoManifestColdChainStatus.Alert);
+        var evt = manifest.DomainEvents.Single().ShouldBeOfType<CargoManifestColdChainAlertedEvent>();
+        evt.DetectedAt.ShouldBe(t0.AddMinutes(5).AddSeconds(1));
+        evt.TemperatureCelsius.ShouldBe(3m);
+    }
+
+    [Fact]
+    public void RegisterTelemetry_GulupaWithinOwnRange_DoesNotAlertForHassOnlyRule()
+    {
+        var manifest = CreateManifest(minTemp: 0m, maxTemp: 9m);
+        manifest.ClearDomainEvents();
+        var t0 = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero);
+
+        manifest.RegisterTelemetry(3m, 70m, t0, "sensor-1", new[] { CropVarietyType.Gulupa }, _clock, null);
+        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(6), "sensor-1", new[] { CropVarietyType.Gulupa }, _clock, null);
+
+        manifest.ColdChainStatus.ShouldBe(CargoManifestColdChainStatus.Stable);
+        manifest.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void RegisterTelemetry_MixedVarieties_AlertsWhenHassBreachesButGulupaIsWithinRange()
+    {
+        var manifest = CreateManifest(minTemp: 0m, maxTemp: 9m);
+        manifest.ClearDomainEvents();
+        var t0 = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero);
+
+        manifest.RegisterTelemetry(7.5m, 70m, t0, "sensor-1", new[] { CropVarietyType.Hass, CropVarietyType.Gulupa }, _clock, null);
+        manifest.RegisterTelemetry(7.5m, 70m, t0.AddMinutes(6), "sensor-1", new[] { CropVarietyType.Hass, CropVarietyType.Gulupa }, _clock, null);
+
+        manifest.ColdChainStatus.ShouldBe(CargoManifestColdChainStatus.Alert);
+        manifest.DomainEvents.OfType<CargoManifestColdChainAlertedEvent>().Count().ShouldBe(1);
+    }
+
+    [Fact]
+    public void RegisterTelemetry_ReadingBackInRange_BreaksConsecutiveStreak()
+    {
+        var manifest = CreateManifest(minTemp: 0m, maxTemp: 9m);
+        manifest.ClearDomainEvents();
+        var t0 = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero);
+
+        manifest.RegisterTelemetry(3m, 70m, t0, "sensor-1", new[] { CropVarietyType.Hass }, _clock, null);
+        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(4), "sensor-1", new[] { CropVarietyType.Hass }, _clock, null);
+        manifest.RegisterTelemetry(5m, 70m, t0.AddMinutes(5), "sensor-1", new[] { CropVarietyType.Hass }, _clock, null); // back in range
+        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(6), "sensor-1", new[] { CropVarietyType.Hass }, _clock, null);
+        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(10), "sensor-1", new[] { CropVarietyType.Hass }, _clock, null);
+
+        manifest.ColdChainStatus.ShouldBe(CargoManifestColdChainStatus.Stable);
+        manifest.DomainEvents.ShouldBeEmpty();
     }
 
     [Fact]
