@@ -369,23 +369,23 @@ public sealed class CargoManifestTests
     }
 
     [Fact]
-    public void RegisterTelemetry_HassSustainedOutOfRangeForMoreThanFiveMinutes_RaisesAlert()
+    public void RegisterTelemetry_HassSustainedOutOfRangeForMoreThanTwoMinutes_RaisesAlert()
     {
         var manifest = CreateManifest(minTemp: 0m, maxTemp: 9m);
         manifest.ClearDomainEvents();
         var t0 = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero);
 
         manifest.RegisterTelemetry(3m, 70m, t0, "sensor-1", new[] { CropVarietyType.Hass }, _clock, "corr-1");
-        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(5), "sensor-1", new[] { CropVarietyType.Hass }, _clock, "corr-1");
+        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(2), "sensor-1", new[] { CropVarietyType.Hass }, _clock, "corr-1");
 
         manifest.ColdChainStatus.ShouldBe(CargoManifestColdChainStatus.Stable);
         manifest.DomainEvents.ShouldBeEmpty();
 
-        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(5).AddSeconds(1), "sensor-1", new[] { CropVarietyType.Hass }, _clock, "corr-1");
+        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(2).AddSeconds(1), "sensor-1", new[] { CropVarietyType.Hass }, _clock, "corr-1");
 
         manifest.ColdChainStatus.ShouldBe(CargoManifestColdChainStatus.Alert);
         var evt = manifest.DomainEvents.Single().ShouldBeOfType<CargoManifestColdChainAlertedEvent>();
-        evt.DetectedAt.ShouldBe(t0.AddMinutes(5).AddSeconds(1));
+        evt.DetectedAt.ShouldBe(t0.AddMinutes(2).AddSeconds(1));
         evt.TemperatureCelsius.ShouldBe(3m);
     }
 
@@ -425,10 +425,10 @@ public sealed class CargoManifestTests
         var t0 = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero);
 
         manifest.RegisterTelemetry(3m, 70m, t0, "sensor-1", new[] { CropVarietyType.Hass }, _clock, null);
+        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(1), "sensor-1", new[] { CropVarietyType.Hass }, _clock, null);
+        manifest.RegisterTelemetry(5m, 70m, t0.AddMinutes(2), "sensor-1", new[] { CropVarietyType.Hass }, _clock, null); // back in range
+        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(3), "sensor-1", new[] { CropVarietyType.Hass }, _clock, null);
         manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(4), "sensor-1", new[] { CropVarietyType.Hass }, _clock, null);
-        manifest.RegisterTelemetry(5m, 70m, t0.AddMinutes(5), "sensor-1", new[] { CropVarietyType.Hass }, _clock, null); // back in range
-        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(6), "sensor-1", new[] { CropVarietyType.Hass }, _clock, null);
-        manifest.RegisterTelemetry(3m, 70m, t0.AddMinutes(10), "sensor-1", new[] { CropVarietyType.Hass }, _clock, null);
 
         manifest.ColdChainStatus.ShouldBe(CargoManifestColdChainStatus.Stable);
         manifest.DomainEvents.ShouldBeEmpty();

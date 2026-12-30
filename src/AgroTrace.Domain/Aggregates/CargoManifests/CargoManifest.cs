@@ -272,7 +272,7 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
                 varietyTypes,
                 timeInfo);
 
-            if (immediateBreach || sustainedBreach)
+            if ((immediateBreach || sustainedBreach) && ColdChainStatus != CargoManifestColdChainStatus.Alert)
             {
                 MarkColdChainAsAlert(temperatureCelsius, timeInfo, sensorId, clock, correlationId);
             }
