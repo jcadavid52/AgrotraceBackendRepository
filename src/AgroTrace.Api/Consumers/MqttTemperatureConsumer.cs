@@ -35,6 +35,12 @@ namespace AgroTrace.Api.Consumers
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
+            if (string.IsNullOrWhiteSpace(_options.Host) || string.IsNullOrWhiteSpace(_options.Topic))
+            {
+                _logger.LogInformation("MQTT consumer deshabilitado: Host o Topic no configurados.");
+                return;
+            }
+
             var factory = new MqttClientFactory();
             using var client = factory.CreateMqttClient();
 

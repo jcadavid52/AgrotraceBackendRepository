@@ -266,8 +266,8 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
 
             _telemetries.Add(telemetry);
 
-            var immediateBreach = TemperatureRange.IsOutside(temperatureCelsius);
-            var sustainedBreach = ColdChainOptimalRangePolicy.HasSustainedOutOfRangeBreach(
+            bool immediateBreach = TemperatureRange.IsOutside(temperatureCelsius);
+            bool sustainedBreach = ColdChainOptimalRangePolicy.HasSustainedOutOfRangeBreach(
                 _telemetries,
                 varietyTypes,
                 timeInfo);

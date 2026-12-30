@@ -5,7 +5,7 @@ namespace AgroTrace.Domain.Aggregates.CargoManifests
 {
     public static class ColdChainOptimalRangePolicy
     {
-        public static readonly TimeSpan MaxOutOfRangeDuration = TimeSpan.FromMinutes(5);
+        public static readonly TimeSpan MaxOutOfRangeDuration = TimeSpan.FromMinutes(2);
 
         private static readonly TemperatureRange HassOptimalRange = TemperatureRange.Create(4m, 7m);
         private static readonly TemperatureRange GulupaOptimalRange = TemperatureRange.Create(2m, 8m);
