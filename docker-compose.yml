@@ -13,6 +13,9 @@ services:
       EntraId__Instance: ${ENTRAID_INSTANCE:?Define ENTRAID_INSTANCE en el archivo .env}
       EntraId__TenantId: ${ENTRAID_TENANTID:?Define ENTRAID_TENANTID en el archivo .env}
       EntraId__Audience: ${ENTRAID_AUDIENCE:?Define ENTRAID_AUDIENCE en el archivo .env}
+      MqttOptions__Host: ${MQTT_HOST:?Define MQTT_HOST en el archivo .env}
+      MqttOptions__Port: ${MQTT_PORT:-1883}
+      MqttOptions__Topic: ${MQTT_TOPIC:?Define MQTT_TOPIC en el archivo .env}
     depends_on:
       sqlserver:
         condition: service_healthy
