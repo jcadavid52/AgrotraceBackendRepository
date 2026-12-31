@@ -12,6 +12,10 @@ namespace AgroTrace.Infrastructure.Persistence.Sql.EntityFramework.Configuration
             builder.HasKey(cv => cv.Id);
             builder.Property(cv => cv.Name).IsRequired();
             builder.Property(cv => cv.Name).HasMaxLength(80);
+            builder.Property(cv => cv.Type)
+                .IsRequired()
+                .HasConversion<string>()
+                .HasMaxLength(50);
             builder.HasIndex(cv => new { cv.Name }).IsUnique();
         }
     }

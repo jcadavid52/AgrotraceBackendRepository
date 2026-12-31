@@ -49,11 +49,11 @@ public sealed class ApiTestFactory : WebApplicationFactory<Program>
     /// Inserta una variedad de cultivo en la base InMemory de la fábrica, ya que el entorno Test
     /// no ejecuta los seeders (<c>AutomaticSeedData=false</c>).
     /// </summary>
-    public async Task<Guid> SeedCropVarietyAsync()
+    public async Task<Guid> SeedCropVarietyAsync(CropVarietyType type = CropVarietyType.Hass)
     {
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AgroTraceDbContext>();
-        var cropVariety = CropVariety.Create($"Variedad {Guid.NewGuid():N}");
+        var cropVariety = CropVariety.Create($"Variedad {Guid.NewGuid():N}", type);
 
         context.CropVarieties.Add(cropVariety);
         await context.SaveChangesAsync();

@@ -4,6 +4,7 @@ using AgroTrace.Api.Middleware;
 using AgroTrace.Api.Services;
 using AgroTrace.Api.Startup;
 using AgroTrace.Api.Workers;
+using AgroTrace.Api.Consumers;
 using AgroTrace.Application.Ports.Out;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
@@ -58,6 +59,8 @@ public static class ApiExtensions
 
         services.AddAuthorization();
 
+        services.Configure<MqttOptions>(configuration.GetSection(MqttOptions.SectionName));
+
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -71,6 +74,7 @@ public static class ApiExtensions
 
         services.AddHostedService<DatabaseInitializerHostedService>();
         services.AddHostedService<OutboxDispatcherWorker>();
+        services.AddHostedService<MqttTemperatureConsumer>();
 
         services
             .AddHealthChecks()
